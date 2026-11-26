@@ -1,7 +1,7 @@
 using System.Windows;
 using System.Windows.Media;
 
-using HandyControl.Themes;
+using Muzzle.Theme;
 
 using Windows.UI.ViewManagement;
 
@@ -12,8 +12,8 @@ public sealed record Palette(Color Page, Color Text, Color Accent, bool IsDark, 
 
 /// <summary>
 /// Computes the active palette from the theme or eye-comfort profile and publishes it: as the app's own brushes,
-/// and as the light or dark theme and accent colour of the HandyControls styles. Title bars are drawn in the
-/// colour of their window.
+/// and as the base palette and accent colour of the Muzzle styles, so the controls are tinted like the page.
+/// Title bars are drawn in the colour of their window.
 /// </summary>
 public static class ThemeManager {
     private static readonly UISettings SystemSettings = new();
@@ -45,13 +45,9 @@ public static class ThemeManager {
         resources["CodeBrush"] = Brush(Mix(palette.Page, palette.Text, 0.07));
         resources["AccentBrush"] = Brush(palette.Accent);
 
-        // The control library's own theme: light or dark to suit the page, tinted with the palette's accent.
-        HandyControl.Themes.ThemeManager controls = HandyControl.Themes.ThemeManager.Current;
-        ApplicationTheme theme = palette.IsDark ? ApplicationTheme.Dark : ApplicationTheme.Light;
-        if (controls.ApplicationTheme != theme) {
-            controls.ApplicationTheme = theme;
-        }
-        controls.AccentColor = Brush(palette.Accent);
+        // The control library's own colours are derived from the page, the text and the accent. It also tells every
+        // window, and the backdrop behind the main one, whether it is light or dark.
+        MuzzleThemeManager.ApplyCustomPalette(palette.Page, palette.Text, palette.Accent);
     }
 
     private static Palette Compute(ReaderSettings settings) {

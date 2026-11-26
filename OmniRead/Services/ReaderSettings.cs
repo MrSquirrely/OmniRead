@@ -1,8 +1,11 @@
 using System.ComponentModel;
+using System.ComponentModel.DataAnnotations;
 using System.IO;
 using System.Runtime.CompilerServices;
 using System.Text.Json;
 using System.Text.Json.Serialization;
+
+using Muzzle.Theme.Controls;
 
 using OmniRead.Localization;
 
@@ -82,91 +85,121 @@ public sealed class BookOverride {
 }
 
 public sealed class ReaderSettings : INotifyPropertyChanged {
+    private const string DefaultFontName = "Gentium Book Plus";
+
     public event PropertyChangedEventHandler? PropertyChanged;
 
-    [SettingCategory("Settings_Text"), SettingName("Settings_Font"), SettingOrder(10)]
+    [SettingCategory("Settings_Text"), SettingName("Settings_Font"), Display(Order = 10)]
     [SettingHelp("Settings_FontsHint")]
-    [Editor(typeof(FontEditor), typeof(HandyControl.Controls.PropertyEditorBase))]
-    public string FontName { get; set => Set(ref field, value); } = "Gentium Book Plus";
+    [Editor(typeof(FontEditor), typeof(PropertyEditorBase))]
+    public string FontName { get; set => Set(ref field, value); } = DefaultFontName;
 
     [Browsable(false)]
     public FontOrigin FontOrigin { get; set => Set(ref field, value); } = FontOrigin.Bundled;
 
-    [SettingCategory("Settings_Text"), SettingName("Settings_Size"), SettingOrder(11)]
+    // A font is known by its name and where it comes from, so one attribute cannot say what its default is. The
+    // settings grid finds these two methods by their names instead, for the font's reset button.
+    private bool ShouldSerializeFontName() {
+        return (FontName != DefaultFontName) || (FontOrigin != FontOrigin.Bundled);
+    }
+
+    private void ResetFontName() {
+        FontOrigin = FontOrigin.Bundled;
+        FontName = DefaultFontName;
+    }
+
+    [SettingCategory("Settings_Text"), SettingName("Settings_Size"), Display(Order = 11)]
     [SettingRange(12, 40, 1, "Format_Pixels")]
-    [Editor(typeof(SliderEditor), typeof(HandyControl.Controls.PropertyEditorBase))]
+    [Editor(typeof(SliderEditor), typeof(PropertyEditorBase))]
+    [DefaultValue(19d)]
     public double FontSize { get; set => Set(ref field, Math.Clamp(Math.Round(value), 10, 48)); } = 19;
 
-    [SettingCategory("Settings_Text"), SettingName("Settings_LineSpacing"), SettingOrder(12)]
+    [SettingCategory("Settings_Text"), SettingName("Settings_LineSpacing"), Display(Order = 12)]
     [SettingRange(1.1, 2.4, 0.05, "Format_Ratio")]
-    [Editor(typeof(SliderEditor), typeof(HandyControl.Controls.PropertyEditorBase))]
+    [Editor(typeof(SliderEditor), typeof(PropertyEditorBase))]
+    [DefaultValue(1.5)]
     public double LineSpacing { get; set => Set(ref field, Math.Clamp(Math.Round(value, 2), 1, 2.6)); } = 1.5;
 
     /// <summary>Maximum width of a text column, in em.</summary>
-    [SettingCategory("Settings_Text"), SettingName("Settings_PageWidth"), SettingOrder(13)]
+    [SettingCategory("Settings_Text"), SettingName("Settings_PageWidth"), Display(Order = 13)]
     [SettingRange(22, 60, 1, "Format_Em")]
-    [Editor(typeof(SliderEditor), typeof(HandyControl.Controls.PropertyEditorBase))]
+    [Editor(typeof(SliderEditor), typeof(PropertyEditorBase))]
+    [DefaultValue(34d)]
     public double PageWidth { get; set => Set(ref field, Math.Clamp(Math.Round(value), 20, 70)); } = 34;
 
-    [SettingCategory("Settings_Layout"), SettingName("Settings_Justify"), SettingOrder(23)]
+    [SettingCategory("Settings_Layout"), SettingName("Settings_Justify"), Display(Order = 23)]
+    [DefaultValue(true)]
     public bool Justify { get; set => Set(ref field, value); } = true;
 
-    [SettingCategory("Settings_Layout"), SettingName("Settings_Hyphenate"), SettingOrder(24)]
+    [SettingCategory("Settings_Layout"), SettingName("Settings_Hyphenate"), Display(Order = 24)]
+    [DefaultValue(true)]
     public bool Hyphenate { get; set => Set(ref field, value); } = true;
 
-    [SettingCategory("Settings_Layout"), SettingName("Settings_DropCaps"), SettingOrder(25)]
+    [SettingCategory("Settings_Layout"), SettingName("Settings_DropCaps"), Display(Order = 25)]
+    [DefaultValue(true)]
     public bool DropCaps { get; set => Set(ref field, value); } = true;
 
     /// <summary>Restructure plain documents (text, Markdown, HTML, Word, RTF) into a typeset book.</summary>
-    [SettingCategory("Settings_Layout"), SettingName("Settings_BookFormat"), SettingOrder(22)]
+    [SettingCategory("Settings_Layout"), SettingName("Settings_BookFormat"), Display(Order = 22)]
     [SettingHelp("Settings_BookFormatHint")]
+    [DefaultValue(true)]
     public bool BookFormatting { get; set => Set(ref field, value); } = true;
 
-    [SettingCategory("Settings_Layout"), SettingName("Settings_View"), SettingOrder(20)]
-    [Editor(typeof(ViewModeEditor), typeof(HandyControl.Controls.PropertyEditorBase))]
+    [SettingCategory("Settings_Layout"), SettingName("Settings_View"), Display(Order = 20)]
+    [Editor(typeof(ViewModeEditor), typeof(PropertyEditorBase))]
+    [DefaultValue(ViewMode.Paged)]
     public ViewMode ViewMode { get; set => Set(ref field, value); } = ViewMode.Paged;
 
-    [SettingCategory("Settings_Layout"), SettingName("Settings_Columns"), SettingOrder(21)]
-    [Editor(typeof(ColumnsEditor), typeof(HandyControl.Controls.PropertyEditorBase))]
+    [SettingCategory("Settings_Layout"), SettingName("Settings_Columns"), Display(Order = 21)]
+    [Editor(typeof(ColumnsEditor), typeof(PropertyEditorBase))]
+    [DefaultValue(ColumnMode.Auto)]
     public ColumnMode Columns { get; set => Set(ref field, value); } = ColumnMode.Auto;
 
-    [SettingCategory("Settings_Appearance"), SettingName("Settings_Theme"), SettingOrder(60)]
+    [SettingCategory("Settings_Appearance"), SettingName("Settings_Theme"), Display(Order = 60)]
     [SettingHelp("Settings_ThemeHint")]
-    [Editor(typeof(ThemeEditor), typeof(HandyControl.Controls.PropertyEditorBase))]
+    [Editor(typeof(ThemeEditor), typeof(PropertyEditorBase))]
+    [DefaultValue(AppTheme.System)]
     public AppTheme Theme { get; set => Set(ref field, value); } = AppTheme.System;
 
     /// <summary>Interface language as a culture code such as "es"; empty to follow Windows.</summary>
-    [SettingCategory("Settings_Appearance"), SettingName("Settings_Language"), SettingOrder(61)]
+    [SettingCategory("Settings_Appearance"), SettingName("Settings_Language"), Display(Order = 61)]
     [SettingHelp("Settings_LanguageHint")]
-    [Editor(typeof(LanguageEditor), typeof(HandyControl.Controls.PropertyEditorBase))]
+    [Editor(typeof(LanguageEditor), typeof(PropertyEditorBase))]
+    [DefaultValue("")]
     public string Language { get; set => Set(ref field, value); } = "";
 
-    [SettingCategory("Settings_EyeComfort"), SettingName("Settings_EyeComfortMode"), SettingOrder(30)]
+    [SettingCategory("Settings_EyeComfort"), SettingName("Settings_EyeComfortMode"), Display(Order = 30)]
+    [DefaultValue(false)]
     public bool EyeComfort { get; set => Set(ref field, value); }
 
-    [SettingCategory("Settings_EyeComfort"), SettingName("Settings_Profile"), SettingOrder(31)]
-    [Editor(typeof(ProfileEditor), typeof(HandyControl.Controls.PropertyEditorBase))]
+    [SettingCategory("Settings_EyeComfort"), SettingName("Settings_Profile"), Display(Order = 31)]
+    [Editor(typeof(ProfileEditor), typeof(PropertyEditorBase))]
+    [DefaultValue("Warm Paper")]
     public string EyeProfile { get; set => Set(ref field, value); } = "Warm Paper";
 
     /// <summary>Blue-light reduction, 0 to 1.</summary>
-    [SettingCategory("Settings_EyeComfort"), SettingName("Settings_Warmth"), SettingOrder(32)]
+    [SettingCategory("Settings_EyeComfort"), SettingName("Settings_Warmth"), Display(Order = 32)]
     [SettingRange(0, 1, 0.05, "Format_Percent")]
-    [Editor(typeof(SliderEditor), typeof(HandyControl.Controls.PropertyEditorBase))]
+    [Editor(typeof(SliderEditor), typeof(PropertyEditorBase))]
+    [DefaultValue(0.2)]
     public double Warmth { get; set => Set(ref field, Math.Clamp(value, 0, 1)); } = 0.2;
 
     /// <summary>Brightness reduction, 0 to 1.</summary>
-    [SettingCategory("Settings_EyeComfort"), SettingName("Settings_Dim"), SettingOrder(33)]
+    [SettingCategory("Settings_EyeComfort"), SettingName("Settings_Dim"), Display(Order = 33)]
     [SettingRange(0, 1, 0.05, "Format_Percent")]
-    [Editor(typeof(SliderEditor), typeof(HandyControl.Controls.PropertyEditorBase))]
+    [Editor(typeof(SliderEditor), typeof(PropertyEditorBase))]
+    [DefaultValue(0d)]
     public double Dim { get; set => Set(ref field, Math.Clamp(value, 0, 1)); }
 
-    [SettingCategory("Settings_EyeComfort"), SettingName("Settings_BreakReminders"), SettingOrder(34)]
+    [SettingCategory("Settings_EyeComfort"), SettingName("Settings_BreakReminders"), Display(Order = 34)]
     [SettingHelp("Settings_BreakHint")]
+    [DefaultValue(false)]
     public bool BreakReminders { get; set => Set(ref field, value); }
 
-    [SettingCategory("Settings_EyeComfort"), SettingName("Settings_BreakEvery"), SettingOrder(35)]
+    [SettingCategory("Settings_EyeComfort"), SettingName("Settings_BreakEvery"), Display(Order = 35)]
     [SettingRange(5, 60, 5, "Format_Minutes")]
-    [Editor(typeof(SliderEditor), typeof(HandyControl.Controls.PropertyEditorBase))]
+    [Editor(typeof(SliderEditor), typeof(PropertyEditorBase))]
+    [DefaultValue(20d)]
     public double BreakIntervalMinutes { get; set => Set(ref field, Math.Clamp(Math.Round(value), 5, 90)); } = 20;
 
     /// <summary>Folders whose books fill the library, one shelf each; empty to show recently opened books instead.</summary>
@@ -189,29 +222,33 @@ public sealed class ReaderSettings : INotifyPropertyChanged {
     public LibrarySort LibrarySort { get; set => Set(ref field, value); } = LibrarySort.LastRead;
 
     /// <summary>Id of the read-aloud voice; empty for the Windows default.</summary>
-    [SettingCategory("Settings_ReadAloud"), SettingName("Settings_Voice"), SettingOrder(50)]
+    [SettingCategory("Settings_ReadAloud"), SettingName("Settings_Voice"), Display(Order = 50)]
     [SettingHelp("Settings_ReadAloudHint")]
-    [Editor(typeof(VoiceEditor), typeof(HandyControl.Controls.PropertyEditorBase))]
+    [Editor(typeof(VoiceEditor), typeof(PropertyEditorBase))]
+    [DefaultValue("")]
     public string SpeechVoice { get; set => Set(ref field, value); } = "";
 
-    [SettingCategory("Settings_ReadAloud"), SettingName("Settings_Speed"), SettingOrder(51)]
+    [SettingCategory("Settings_ReadAloud"), SettingName("Settings_Speed"), Display(Order = 51)]
     [SettingRange(0.5, 2.5, 0.1, "Format_Speed")]
-    [Editor(typeof(SliderEditor), typeof(HandyControl.Controls.PropertyEditorBase))]
+    [Editor(typeof(SliderEditor), typeof(PropertyEditorBase))]
+    [DefaultValue(1d)]
     public double SpeechRate { get; set => Set(ref field, Math.Clamp(Math.Round(value, 1), 0.5, 3)); } = 1;
 
     [Browsable(false)]
     public ReadingStats Stats { get; set; } = new();
 
     /// <summary>Dims everything except the paragraph being read.</summary>
-    [SettingCategory("Settings_Layout"), SettingName("Settings_FocusMode"), SettingOrder(26)]
+    [SettingCategory("Settings_Layout"), SettingName("Settings_FocusMode"), Display(Order = 26)]
     [SettingHelp("Settings_FocusHint")]
+    [DefaultValue(false)]
     public bool FocusMode { get; set => Set(ref field, value); }
 
     /// <summary>Minutes of reading aimed for each day; zero for no goal.</summary>
-    [SettingCategory("Settings_Goal"), SettingName("Settings_GoalDaily"), SettingOrder(40)]
+    [SettingCategory("Settings_Goal"), SettingName("Settings_GoalDaily"), Display(Order = 40)]
     [SettingHelp("Settings_GoalHint")]
     [SettingRange(0, 120, 5, "Format_Minutes")]
-    [Editor(typeof(SliderEditor), typeof(HandyControl.Controls.PropertyEditorBase))]
+    [Editor(typeof(SliderEditor), typeof(PropertyEditorBase))]
+    [DefaultValue(0d)]
     public double DailyGoalMinutes { get; set => Set(ref field, Math.Clamp(Math.Round(value / 5) * 5, 0, 180)); }
 
     /// <summary>Shelves the reader has made, each holding books from anywhere.</summary>

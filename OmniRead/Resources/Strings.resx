@@ -345,4 +345,16 @@ Continue?</value></data>
   <data name="Status_OfPages" xml:space="preserve"><value>of {0}</value></data>
   <data name="Tip_GoToPage" xml:space="preserve"><value>Go to page: type a number and press Enter (Ctrl+G)</value></data>
   <data name="Settings_Reset" xml:space="preserve"><value>Reset to default</value></data>
+  <data name="Window_Minimize" xml:space="preserve"><value>Minimize</value></data>
+  <data name="Window_Maximize" xml:space="preserve"><value>Maximize</value></data>
+  <data name="Window_Restore" xml:space="preserve"><value>Restore</value></data>
+  <data name="Dialog_Yes" xml:space="preserve"><value>Yes</value></data>
+  <data name="Dialog_No" xml:space="preserve"><value>No</value></data>
+  <data name="Dialog_Information" xml:space="preserve"><value>Information</value></data>
+  <data name="Dialog_Warning" xml:space="preserve"><value>Warning</value></data>
+  <data name="Dialog_Error" xml:space="preserve"><value>Error</value></data>
+  <data name="Dialog_Question" xml:space="preserve"><value>Question</value></data>
+  <data name="Search_Clear" xml:space="preserve"><value>Clear</value></data>
+  <data name="Settings_SelectPrompt" xml:space="preserve"><value>Select a setting</value></data>
+  <data name="Settings_DescriptionPrompt" xml:space="preserve"><value>Its description appears here.</value></data>
 </root>

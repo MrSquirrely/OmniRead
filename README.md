@@ -4,7 +4,7 @@ A native WPF book reader for Windows 11 built on .NET 10 (Windows SDK 10.0.22621
 
     dotnet run --project OmniRead
 
-OmniRead pairs a WPF shell—styled with light and dark themes from [HandyControls](https://github.com/ghost1372/HandyControls)—with Microsoft Edge WebView2 to render the page itself, relying on the WebView2 runtime already built into Windows 11.
+OmniRead pairs a WPF shell—styled with light and dark themes from [Muzzle](https://github.com/MrSquirrely/MuzzleUI)—with Microsoft Edge WebView2 to render the page itself, relying on the WebView2 runtime already built into Windows 11.
 
 The window sits on a Windows 11 Mica backdrop that switches between light and dark to match your reading theme, showing through the title bar, status bar, and margins around the page. Controls live right in the title bar. Clicking the gear icon opens **Reading settings**, a categorized property grid of every option alongside buttons at the bottom for one-off actions like opening your fonts folder, viewing reading history, managing Piper voices, exporting audiobooks, and backing up or restoring your data. Selecting a setting displays a short description underneath when one is available, and the reset arrow on the right of each row (dimmed while at its default) reverts that option with a single click.
 
@@ -150,5 +150,5 @@ Third-party components retain their respective licenses:
 - **Bundled fonts** (`OmniRead/Fonts`): SIL Open Font License (license files included alongside each font)
 - **Dictionary data**: WordNet 3.1 (`OmniRead/Data/WORDNET-LICENSE.txt`)
 - **Hyphenation patterns** (`OmniRead/Data/Hyphenation`): Unmodified files from the TeX `hyph-utf8` project with original headers intact (American English under Gerard Kuiken's permissive notice, incorporating Knuth's `hyphen.tex` tables; Spanish under the MIT License)
-- **NuGet packages**: AngleSharp and AngleSharp.Css (MIT), Markdig (BSD 2-Clause), VersOne.Epub (Unlicense), HandyControls (MIT), and the Microsoft WebView2 SDK (BSD-style)
+- **NuGet packages**: AngleSharp and AngleSharp.Css (MIT), Markdig (BSD 2-Clause), VersOne.Epub (Unlicense), Muzzle.Theme (MIT), and the Microsoft WebView2 SDK (BSD-style)
 - **Piper & voice models**: Not bundled with OmniRead; downloaded separately under their own respective licenses

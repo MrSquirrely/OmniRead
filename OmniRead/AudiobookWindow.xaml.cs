@@ -5,6 +5,8 @@ using System.Windows;
 
 using Microsoft.Win32;
 
+using Muzzle.Theme.Controls;
+
 using OmniRead.Localization;
 using OmniRead.Models;
 using OmniRead.Services;
@@ -15,7 +17,7 @@ namespace OmniRead;
 /// Turns a chapter or the whole book into audio files with the read-aloud voice. The window does not block the
 /// reader: the export runs in the background and the book can be read meanwhile. Closing the window cancels it.
 /// </summary>
-public partial class AudiobookWindow : HandyControl.Controls.Window {
+public partial class AudiobookWindow : MuzzleWindow {
     private readonly Book _book;
     private readonly int _chapter;
     private readonly string _voiceId;

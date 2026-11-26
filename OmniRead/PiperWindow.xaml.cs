@@ -4,10 +4,12 @@ using System.Net.Http;
 using System.Windows;
 using System.Windows.Data;
 
+using Muzzle.Theme.Controls;
+
 using OmniRead.Localization;
 using OmniRead.Services;
 
-using MessageBox = HandyControl.Controls.MessageBox;
+using MessageBox = Muzzle.Theme.Controls.MessageBox;
 
 namespace OmniRead;
 
@@ -15,7 +17,7 @@ namespace OmniRead;
 public sealed record PiperVoiceRow(PiperVoice Voice, string Language, string Name, string Detail, string Action);
 
 /// <summary>Installs the Piper engine and downloads or removes its public-domain and CC0 voices.</summary>
-public partial class PiperWindow : HandyControl.Controls.Window {
+public partial class PiperWindow : MuzzleWindow {
     private readonly CancellationTokenSource _cancel = new();
     private bool _busy;
 

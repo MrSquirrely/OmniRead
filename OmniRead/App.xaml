@@ -1,13 +1,11 @@
 <Application x:Class="OmniRead.App"
              xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
-             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
-             xmlns:hc="https://handyorg.github.io/handycontrol">
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
     <Application.Resources>
         <ResourceDictionary>
             <ResourceDictionary.MergedDictionaries>
-                <!-- HandyControls: its light and dark colours, and its styles for the stock and added controls. -->
-                <hc:ThemeResources />
-                <hc:Theme />
+                <!-- Muzzle: its colours, and its styles for the stock and added controls. ThemeManager recolours it. -->
+                <ResourceDictionary Source="pack://application:,,,/Muzzle.Theme;component/Themes/Muzzle.xaml" />
             </ResourceDictionary.MergedDictionaries>
 
             <!-- Placeholders; ThemeManager replaces these at startup and whenever the theme or eye profile changes. -->
@@ -24,7 +22,7 @@
 
             <!-- List rows take the reader's text colour in every window; it follows the
                  eye-comfort palettes as well as light and dark. -->
-            <Style TargetType="ListBoxItem" BasedOn="{StaticResource {x:Type ListBoxItem}}">
+            <Style TargetType="ListBoxItem" BasedOn="{StaticResource Muzzle.ListBoxItem}">
                 <Setter Property="Foreground" Value="{DynamicResource TextBrush}" />
             </Style>
 

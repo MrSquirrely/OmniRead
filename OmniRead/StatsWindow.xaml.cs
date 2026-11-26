@@ -2,13 +2,15 @@ using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Shapes;
 
+using Muzzle.Theme.Controls;
+
 using OmniRead.Localization;
 using OmniRead.Services;
 
 namespace OmniRead;
 
 /// <summary>Reading time per day for the last thirty days, against the daily goal.</summary>
-public partial class StatsWindow : HandyControl.Controls.Window {
+public partial class StatsWindow : MuzzleWindow {
     private const int Days = 30;
     private const double ChartHeight = 180;
 

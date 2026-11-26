@@ -1,6 +1,8 @@
 using System.Windows;
 using System.Windows.Controls;
 
+using Muzzle.Theme.Controls;
+
 using OmniRead.Localization;
 
 namespace OmniRead;
@@ -19,7 +21,7 @@ public static class TextPrompt {
         content.Children.Add(new TextBlock { Text = label });
         content.Children.Add(box);
         content.Children.Add(buttons);
-        HandyControl.Controls.Window dialog = new() {
+        MuzzleWindow dialog = new() {
             Owner = owner,
             Title = title,
             Content = content,
@@ -30,8 +32,8 @@ public static class TextPrompt {
             FontFamily = owner.FontFamily,
             FontSize = owner.FontSize
         };
-        dialog.SetResourceReference(HandyControl.Controls.Window.NonClientAreaBackgroundProperty, "TitleBarBrush");
-        dialog.SetResourceReference(HandyControl.Controls.Window.NonClientAreaForegroundProperty, "TextBrush");
+        dialog.SetResourceReference(MuzzleWindow.NonClientAreaBackgroundProperty, "TitleBarBrush");
+        dialog.SetResourceReference(MuzzleWindow.NonClientAreaForegroundProperty, "TextBrush");
         dialog.SetResourceReference(Control.BackgroundProperty, "PanelBrush");
         dialog.SetResourceReference(Control.ForegroundProperty, "TextBrush");
         accept.Click += (_, _) => dialog.DialogResult = true;
