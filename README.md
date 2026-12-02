@@ -135,6 +135,8 @@ UI strings live in `OmniRead/Resources/Strings.resx` (English) alongside transla
 
 This produces a self-contained single-file executable at `release\OmniRead.exe` for 64-bit Windows 11. Bundled fonts, the dictionary, and hyphenation patterns are embedded inside and unpack to `%TEMP%\.net` on first launch. The WebView2 runtime is not bundled, as Windows 11 includes it out of the box.
 
+GitHub does the same on its own (`.github/workflows/release.yml`). Every pull request and every push to `main` is built and tested, and the executable is kept with the run. When a push to `main` carries a `<Version>` in `OmniRead/OmniRead.csproj` that has no release yet, the commit is tagged `v<version>` and a release is published with `OmniRead.exe` attached, so a release is made by merging a version change.
+
 ## Tests
 
     dotnet test OmniRead.Tests

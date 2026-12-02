@@ -1,0 +1,87 @@
+name: Release
+
+# Builds, tests and packs OmniRead for every pull request and every push to main.
+#
+# A push to main also publishes a GitHub release when the version in OmniRead/OmniRead.csproj has none yet: the
+# commit is tagged v<version> and OmniRead.exe is attached. So a release is made by merging a change of <Version>;
+# pushes that leave the version alone only build.
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: write   # create the tag and the release
+
+concurrency:
+  group: release-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  build:
+    name: Build, test and release
+    runs-on: windows-latest
+    timeout-minutes: 30
+
+    steps:
+      - name: Check out
+        uses: actions/checkout@v7
+
+      - name: Set up .NET
+        uses: actions/setup-dotnet@v6
+        with:
+          dotnet-version: 10.0.x
+
+      - name: Test
+        run: dotnet test OmniRead.slnx -c Release
+
+      # One self-contained OmniRead.exe in the release folder; see OmniRead/Properties/PublishProfiles/SingleFile.pubxml.
+      - name: Publish
+        run: dotnet publish OmniRead -p:PublishProfile=SingleFile
+
+      - name: Read the version
+        id: version
+        shell: pwsh
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          $version = (Select-Xml -Path OmniRead/OmniRead.csproj -XPath '//Version').Node.InnerText.Trim()
+          if ($version -notmatch '^\d+\.\d+\.\d+$') {
+              throw "The version '$version' in OmniRead.csproj is not of the form 1.2.3."
+          }
+          if (-not (Test-Path release/OmniRead.exe)) {
+              throw "The publish step did not produce release/OmniRead.exe."
+          }
+          gh release view "v$version" --repo $env:GITHUB_REPOSITORY *> $null
+          $released = ($LASTEXITCODE -eq 0) ? 'true' : 'false'
+          $global:LASTEXITCODE = 0
+          "version=$version" >> $env:GITHUB_OUTPUT
+          "released=$released" >> $env:GITHUB_OUTPUT
+          "OmniRead $version (already released: $released)" >> $env:GITHUB_STEP_SUMMARY
+
+      - name: Keep the build
+        uses: actions/upload-artifact@v7
+        with:
+          name: OmniRead-${{ steps.version.outputs.version }}
+          path: release/OmniRead.exe
+          if-no-files-found: error
+
+      - name: Publish the release
+        if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request' && steps.version.outputs.released == 'false'
+        shell: pwsh
+        env:
+          GH_TOKEN: ${{ github.token }}
+          VERSION: ${{ steps.version.outputs.version }}
+        run: |
+          $notes = @"
+          **Download ``OmniRead.exe``** below. It is a single self-contained file for 64-bit Windows 11. It needs the WebView2 Runtime, which Windows 11 already includes. The first start is a few seconds slower while it unpacks itself to a folder under ``%TEMP%\.net``.
+          "@
+          gh release create "v$env:VERSION" release/OmniRead.exe `
+              --repo $env:GITHUB_REPOSITORY `
+              --target $env:GITHUB_SHA `
+              --title "OmniRead $env:VERSION" `
+              --notes $notes `
+              --generate-notes
