@@ -47,7 +47,7 @@ public partial class MainWindow {
 
     /// <summary>Asks for a collection's name; null when cancelled, left empty, or already used by another collection.</summary>
     private string? AskCollectionName(string current) {
-        string? name = TextPrompt.Show(this, Localizer.Get("Collection_NameTitle"), Localizer.Get("Collection_NameLabel"), current)?.Trim();
+        string? name = MessageBox.Prompt(this, Localizer.Get("Collection_NameLabel"), Localizer.Get("Collection_NameTitle"), current)?.Trim();
         if (string.IsNullOrEmpty(name) || (name == current)) {
             return null;
         }

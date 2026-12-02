@@ -87,14 +87,24 @@ public partial class PiperWindow : MuzzleWindow {
     }
 
     private void OnUninstallClick(object sender, RoutedEventArgs e) {
-        // Yes removes everything, No keeps the downloaded voices for a later reinstall.
-        MessageBoxResult answer = MessageBox.Show(
-            this, Localizer.Get("Piper_UninstallQuestion"), Localizer.Get("Piper_UninstallEngine"), MessageBoxButton.YesNoCancel, MessageBoxImage.Question);
-        if (answer == MessageBoxResult.Cancel) {
+        // The voices can be kept for a later reinstall.
+        const string Everything = "all";
+        const string KeepVoices = "keep";
+        MessageBoxOutcome answer = MessageBox.Show(this, new MessageBoxRequest {
+            Text = Localizer.Get("Piper_UninstallQuestion"),
+            Caption = Localizer.Get("Piper_UninstallEngine"),
+            Image = MessageBoxImage.Question,
+            Buttons = [
+                new MessageBoxButtonSpec(Localizer.Get("Piper_UninstallAll"), Everything, isDestructive: true),
+                new MessageBoxButtonSpec(Localizer.Get("Piper_UninstallKeep"), KeepVoices),
+                MessageBoxButtonSpec.Cancel
+            ]
+        });
+        if (answer.Id is not (Everything or KeepVoices)) {
             return;
         }
         _ = RunAsync(progress => {
-            Piper.Uninstall(answer == MessageBoxResult.Yes);
+            Piper.Uninstall(answer.Id == Everything);
             progress.Report(Localizer.Get("Piper_Uninstalled"));
             return Task.CompletedTask;
         });

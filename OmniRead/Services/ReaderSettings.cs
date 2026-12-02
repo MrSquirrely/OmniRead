@@ -12,19 +12,27 @@ using OmniRead.Localization;
 namespace OmniRead.Services;
 
 public enum ViewMode {
+    [SettingLabel("Settings_View_Pages")]
     Paged,
+    [SettingLabel("Settings_View_Scrolling")]
     Scroll
 }
 
 public enum ColumnMode {
+    [SettingLabel("Settings_Columns_Auto")]
     Auto,
+    [SettingLabel("Settings_Columns_One")]
     One,
+    [SettingLabel("Settings_Columns_Two")]
     Two
 }
 
 public enum AppTheme {
+    [SettingLabel("Settings_Theme_System")]
     System,
+    [SettingLabel("Settings_Theme_Light")]
     Light,
+    [SettingLabel("Settings_Theme_Dark")]
     Dark
 }
 
@@ -109,21 +117,18 @@ public sealed class ReaderSettings : INotifyPropertyChanged {
     }
 
     [SettingCategory("Settings_Text"), SettingName("Settings_Size"), Display(Order = 11)]
-    [SettingRange(12, 40, 1, "Format_Pixels")]
-    [Editor(typeof(SliderEditor), typeof(PropertyEditorBase))]
+    [Range(12, 40), PropertyStep(1), SettingFormat("Format_Pixels")]
     [DefaultValue(19d)]
     public double FontSize { get; set => Set(ref field, Math.Clamp(Math.Round(value), 10, 48)); } = 19;
 
     [SettingCategory("Settings_Text"), SettingName("Settings_LineSpacing"), Display(Order = 12)]
-    [SettingRange(1.1, 2.4, 0.05, "Format_Ratio")]
-    [Editor(typeof(SliderEditor), typeof(PropertyEditorBase))]
+    [Range(1.1, 2.4), PropertyStep(0.05), SettingFormat("Format_Ratio")]
     [DefaultValue(1.5)]
     public double LineSpacing { get; set => Set(ref field, Math.Clamp(Math.Round(value, 2), 1, 2.6)); } = 1.5;
 
     /// <summary>Maximum width of a text column, in em.</summary>
     [SettingCategory("Settings_Text"), SettingName("Settings_PageWidth"), Display(Order = 13)]
-    [SettingRange(22, 60, 1, "Format_Em")]
-    [Editor(typeof(SliderEditor), typeof(PropertyEditorBase))]
+    [Range(22, 60), PropertyStep(1), SettingFormat("Format_Em")]
     [DefaultValue(34d)]
     public double PageWidth { get; set => Set(ref field, Math.Clamp(Math.Round(value), 20, 70)); } = 34;
 
@@ -146,25 +151,24 @@ public sealed class ReaderSettings : INotifyPropertyChanged {
     public bool BookFormatting { get; set => Set(ref field, value); } = true;
 
     [SettingCategory("Settings_Layout"), SettingName("Settings_View"), Display(Order = 20)]
-    [Editor(typeof(ViewModeEditor), typeof(PropertyEditorBase))]
     [DefaultValue(ViewMode.Paged)]
     public ViewMode ViewMode { get; set => Set(ref field, value); } = ViewMode.Paged;
 
     [SettingCategory("Settings_Layout"), SettingName("Settings_Columns"), Display(Order = 21)]
-    [Editor(typeof(ColumnsEditor), typeof(PropertyEditorBase))]
+    // Three texts that do not fit side by side in every language, so a list in place of segments.
+    [PropertyEditor(PropertyEditorKind.Enum)]
     [DefaultValue(ColumnMode.Auto)]
     public ColumnMode Columns { get; set => Set(ref field, value); } = ColumnMode.Auto;
 
     [SettingCategory("Settings_Appearance"), SettingName("Settings_Theme"), Display(Order = 60)]
     [SettingHelp("Settings_ThemeHint")]
-    [Editor(typeof(ThemeEditor), typeof(PropertyEditorBase))]
     [DefaultValue(AppTheme.System)]
     public AppTheme Theme { get; set => Set(ref field, value); } = AppTheme.System;
 
     /// <summary>Interface language as a culture code such as "es"; empty to follow Windows.</summary>
     [SettingCategory("Settings_Appearance"), SettingName("Settings_Language"), Display(Order = 61)]
     [SettingHelp("Settings_LanguageHint")]
-    [Editor(typeof(LanguageEditor), typeof(PropertyEditorBase))]
+    [PropertyChoices(typeof(LanguageChoices))]
     [DefaultValue("")]
     public string Language { get; set => Set(ref field, value); } = "";
 
@@ -179,15 +183,13 @@ public sealed class ReaderSettings : INotifyPropertyChanged {
 
     /// <summary>Blue-light reduction, 0 to 1.</summary>
     [SettingCategory("Settings_EyeComfort"), SettingName("Settings_Warmth"), Display(Order = 32)]
-    [SettingRange(0, 1, 0.05, "Format_Percent")]
-    [Editor(typeof(SliderEditor), typeof(PropertyEditorBase))]
+    [Range(0, 1), PropertyStep(0.05), SettingFormat("Format_Percent")]
     [DefaultValue(0.2)]
     public double Warmth { get; set => Set(ref field, Math.Clamp(value, 0, 1)); } = 0.2;
 
     /// <summary>Brightness reduction, 0 to 1.</summary>
     [SettingCategory("Settings_EyeComfort"), SettingName("Settings_Dim"), Display(Order = 33)]
-    [SettingRange(0, 1, 0.05, "Format_Percent")]
-    [Editor(typeof(SliderEditor), typeof(PropertyEditorBase))]
+    [Range(0, 1), PropertyStep(0.05), SettingFormat("Format_Percent")]
     [DefaultValue(0d)]
     public double Dim { get; set => Set(ref field, Math.Clamp(value, 0, 1)); }
 
@@ -197,8 +199,7 @@ public sealed class ReaderSettings : INotifyPropertyChanged {
     public bool BreakReminders { get; set => Set(ref field, value); }
 
     [SettingCategory("Settings_EyeComfort"), SettingName("Settings_BreakEvery"), Display(Order = 35)]
-    [SettingRange(5, 60, 5, "Format_Minutes")]
-    [Editor(typeof(SliderEditor), typeof(PropertyEditorBase))]
+    [Range(5, 60), PropertyStep(5), SettingFormat("Format_Minutes")]
     [DefaultValue(20d)]
     public double BreakIntervalMinutes { get; set => Set(ref field, Math.Clamp(Math.Round(value), 5, 90)); } = 20;
 
@@ -224,13 +225,12 @@ public sealed class ReaderSettings : INotifyPropertyChanged {
     /// <summary>Id of the read-aloud voice; empty for the Windows default.</summary>
     [SettingCategory("Settings_ReadAloud"), SettingName("Settings_Voice"), Display(Order = 50)]
     [SettingHelp("Settings_ReadAloudHint")]
-    [Editor(typeof(VoiceEditor), typeof(PropertyEditorBase))]
+    [PropertyChoices(typeof(VoiceChoices))]
     [DefaultValue("")]
     public string SpeechVoice { get; set => Set(ref field, value); } = "";
 
     [SettingCategory("Settings_ReadAloud"), SettingName("Settings_Speed"), Display(Order = 51)]
-    [SettingRange(0.5, 2.5, 0.1, "Format_Speed")]
-    [Editor(typeof(SliderEditor), typeof(PropertyEditorBase))]
+    [Range(0.5, 2.5), PropertyStep(0.1), SettingFormat("Format_Speed")]
     [DefaultValue(1d)]
     public double SpeechRate { get; set => Set(ref field, Math.Clamp(Math.Round(value, 1), 0.5, 3)); } = 1;
 
@@ -246,8 +246,7 @@ public sealed class ReaderSettings : INotifyPropertyChanged {
     /// <summary>Minutes of reading aimed for each day; zero for no goal.</summary>
     [SettingCategory("Settings_Goal"), SettingName("Settings_GoalDaily"), Display(Order = 40)]
     [SettingHelp("Settings_GoalHint")]
-    [SettingRange(0, 120, 5, "Format_Minutes")]
-    [Editor(typeof(SliderEditor), typeof(PropertyEditorBase))]
+    [Range(0, 120), PropertyStep(5), SettingFormat("Format_Minutes")]
     [DefaultValue(0d)]
     public double DailyGoalMinutes { get; set => Set(ref field, Math.Clamp(Math.Round(value / 5) * 5, 0, 180)); }
 

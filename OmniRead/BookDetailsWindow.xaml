@@ -30,18 +30,25 @@
                 <Image x:Name="CoverImage" Stretch="UniformToFill" />
             </Grid>
             <Button Content="{l:Loc Details_ChooseCover}" HorizontalAlignment="Stretch" Margin="0,10,0,0" Click="OnChooseCoverClick" />
-            <Button x:Name="OwnCoverButton" Content="{l:Loc Details_OwnCover}" HorizontalAlignment="Stretch" Margin="0,6,0,0"
-                    Click="OnOwnCoverClick" />
+            <Button x:Name="OwnCoverButton" HorizontalAlignment="Stretch" Margin="0,6,0,0" Padding="8,6" Click="OnOwnCoverClick">
+                <!-- Longer than the cover is wide in some languages, so it may take two lines. -->
+                <TextBlock Text="{l:Loc Details_OwnCover}" TextWrapping="Wrap" TextAlignment="Center" />
+            </Button>
         </StackPanel>
 
         <!-- Text -->
         <StackPanel Grid.Column="1" Margin="20,0,0,0">
-            <TextBlock Text="{l:Loc Details_BookTitle}" Margin="0,0,0,4" />
-            <TextBox x:Name="TitleBox" />
-            <TextBlock Text="{l:Loc Details_Author}" Margin="0,14,0,4" />
-            <TextBox x:Name="AuthorBox" />
-            <TextBlock Text="{l:Loc Details_Series}" Margin="0,14,0,4" />
-            <TextBox x:Name="SeriesBox" Width="90" HorizontalAlignment="Left" ToolTip="{l:Loc Details_SeriesHint}" />
+            <mz:Form>
+                <mz:FormField Label="{l:Loc Details_BookTitle}">
+                    <TextBox x:Name="TitleBox" />
+                </mz:FormField>
+                <mz:FormField Label="{l:Loc Details_Author}">
+                    <TextBox x:Name="AuthorBox" />
+                </mz:FormField>
+                <mz:FormField Label="{l:Loc Details_Series}" Hint="{l:Loc Details_SeriesHint}">
+                    <TextBox x:Name="SeriesBox" Width="90" HorizontalAlignment="Left" />
+                </mz:FormField>
+            </mz:Form>
             <TextBlock x:Name="PathText" Margin="0,14,0,0" FontSize="12" TextWrapping="Wrap"
                        Foreground="{DynamicResource MutedBrush}" />
             <TextBlock Text="{l:Loc Details_Hint}" Margin="0,10,0,0" FontSize="12" TextWrapping="Wrap"

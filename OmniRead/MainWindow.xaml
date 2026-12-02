@@ -18,45 +18,25 @@
     <Window.Resources>
         <!-- Right-click menu of the reading area. Items tagged "selection" need selected text. -->
         <ContextMenu x:Key="ReaderMenu" Opened="OnReaderMenuOpened">
-            <MenuItem Header="{l:Loc Menu_LookUp}" InputGestureText="Ctrl+K" Tag="selection" Click="OnMenuLookUpClick" />
-            <MenuItem Header="{l:Loc Notes_Highlight}" InputGestureText="Ctrl+H" Tag="selection" Click="OnHighlightClick" />
-            <MenuItem Header="{l:Loc Menu_Copy}" InputGestureText="Ctrl+C" Tag="selection" Click="OnMenuCopyClick" />
+            <MenuItem Header="{l:Loc Menu_LookUp}" mz:MenuItemAssist.Icon="Search" InputGestureText="Ctrl+K" Tag="selection" Click="OnMenuLookUpClick" />
+            <MenuItem Header="{l:Loc Notes_Highlight}" mz:MenuItemAssist.Icon="Highlighter" InputGestureText="Ctrl+H" Tag="selection" Click="OnHighlightClick" />
+            <MenuItem Header="{l:Loc Menu_Copy}" mz:MenuItemAssist.Icon="Copy" InputGestureText="Ctrl+C" Tag="selection" Click="OnMenuCopyClick" />
             <Separator />
-            <MenuItem Header="{l:Loc Notes_AddBookmark}" InputGestureText="Ctrl+D" Click="OnAddBookmarkClick" />
-            <MenuItem Header="{l:Loc Menu_ReadFromHere}" Click="OnMenuReadFromHereClick" />
+            <MenuItem Header="{l:Loc Notes_AddBookmark}" mz:MenuItemAssist.Icon="Bookmark" InputGestureText="Ctrl+D" Click="OnAddBookmarkClick" />
+            <MenuItem Header="{l:Loc Menu_ReadFromHere}" mz:MenuItemAssist.Icon="Play" Click="OnMenuReadFromHereClick" />
         </ContextMenu>
         <l:FormatConverter x:Key="Format" />
         <BooleanToVisibilityConverter x:Key="Visible" />
-        <Style x:Key="IconButton" TargetType="ButtonBase">
-            <Setter Property="FontFamily" Value="Segoe Fluent Icons, Segoe MDL2 Assets" />
-            <Setter Property="FontSize" Value="16" />
+        <!-- Icon buttons of the toolbar and status bar. They never take the keyboard from the page. -->
+        <Style x:Key="ToolButton" TargetType="mz:IconButton" BasedOn="{StaticResource Muzzle.IconButton}">
             <Setter Property="Width" Value="40" />
-            <Setter Property="Height" Value="36" />
             <Setter Property="Margin" Value="2,0" />
-            <Setter Property="Foreground" Value="{DynamicResource TextBrush}" />
-            <Setter Property="Background" Value="Transparent" />
             <Setter Property="Focusable" Value="False" />
-            <Setter Property="Template">
-                <Setter.Value>
-                    <ControlTemplate TargetType="ButtonBase">
-                        <Border x:Name="Back" Background="{TemplateBinding Background}" CornerRadius="6">
-                            <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center" />
-                        </Border>
-                        <ControlTemplate.Triggers>
-                            <Trigger Property="IsMouseOver" Value="True">
-                                <Setter TargetName="Back" Property="Background" Value="{DynamicResource HoverBrush}" />
-                            </Trigger>
-                            <Trigger Property="ToggleButton.IsChecked" Value="True">
-                                <Setter TargetName="Back" Property="Background" Value="{DynamicResource HoverBrush}" />
-                                <Setter Property="Foreground" Value="{DynamicResource AccentBrush}" />
-                            </Trigger>
-                            <Trigger Property="IsEnabled" Value="False">
-                                <Setter Property="Opacity" Value="0.35" />
-                            </Trigger>
-                        </ControlTemplate.Triggers>
-                    </ControlTemplate>
-                </Setter.Value>
-            </Setter>
+        </Style>
+        <Style x:Key="ToolToggle" TargetType="mz:IconToggleButton" BasedOn="{StaticResource Muzzle.IconToggleButton}">
+            <Setter Property="Width" Value="40" />
+            <Setter Property="Margin" Value="2,0" />
+            <Setter Property="Focusable" Value="False" />
         </Style>
 
         <Style x:Key="SectionTitle" TargetType="TextBlock">
@@ -84,26 +64,26 @@
             <ColumnDefinition Width="Auto" />
         </Grid.ColumnDefinitions>
         <StackPanel Orientation="Horizontal" WindowChrome.IsHitTestVisibleInChrome="True">
-            <Button Style="{StaticResource IconButton}" Content="&#xE8F1;" ToolTip="{l:Loc Tip_Library}" Click="OnLibraryClick" />
-            <Button Style="{StaticResource IconButton}" Content="&#xE8E5;" ToolTip="{l:Loc Tip_Open}" Click="OnOpenClick" />
-            <ToggleButton x:Name="TocToggle" Style="{StaticResource IconButton}" Content="&#xE8FD;" ToolTip="{l:Loc Tip_Contents}" Click="OnPanelToggle" />
-            <ToggleButton x:Name="NotesToggle" Style="{StaticResource IconButton}" Content="&#xE734;" ToolTip="{l:Loc Tip_Notes}" Click="OnPanelToggle" />
-            <ToggleButton x:Name="SearchToggle" Style="{StaticResource IconButton}" Content="&#xE721;" ToolTip="{l:Loc Tip_Search}" Click="OnPanelToggle" />
+            <mz:IconButton Style="{StaticResource ToolButton}" Kind="Library" ToolTip="{l:Loc Tip_Library}" Click="OnLibraryClick" />
+            <mz:IconButton Style="{StaticResource ToolButton}" Kind="FolderOpen" ToolTip="{l:Loc Tip_Open}" Click="OnOpenClick" />
+            <mz:IconToggleButton x:Name="TocToggle" Style="{StaticResource ToolToggle}" Kind="List" ToolTip="{l:Loc Tip_Contents}" Click="OnPanelToggle" />
+            <mz:IconToggleButton x:Name="NotesToggle" Style="{StaticResource ToolToggle}" Kind="Bookmark" ToolTip="{l:Loc Tip_Notes}" Click="OnPanelToggle" />
+            <mz:IconToggleButton x:Name="SearchToggle" Style="{StaticResource ToolToggle}" Kind="Search" ToolTip="{l:Loc Tip_Search}" Click="OnPanelToggle" />
         </StackPanel>
         <TextBlock x:Name="TitleText" Grid.Column="1" Margin="16,0" HorizontalAlignment="Center" VerticalAlignment="Center"
                    TextTrimming="CharacterEllipsis" Foreground="{DynamicResource MutedBrush}" />
         <StackPanel Grid.Column="2" Orientation="Horizontal" WindowChrome.IsHitTestVisibleInChrome="True">
             <!-- Shown while a book is being read aloud. -->
             <StackPanel x:Name="ReadControls" Orientation="Horizontal" Visibility="Collapsed">
-                <Button Style="{StaticResource IconButton}" Content="&#xE892;" ToolTip="{l:Loc Read_Previous}" Click="OnReadPreviousClick" />
-                <Button x:Name="ReadPauseButton" Style="{StaticResource IconButton}" Content="&#xE769;" ToolTip="{l:Loc Read_Pause}" Click="OnReadPauseClick" />
-                <Button Style="{StaticResource IconButton}" Content="&#xE893;" ToolTip="{l:Loc Read_Next}" Click="OnReadNextClick" />
-                <ToggleButton x:Name="SleepButton" Style="{StaticResource IconButton}" Content="&#xE708;" ToolTip="{l:Loc Read_Sleep}" Click="OnSleepClick" />
+                <mz:IconButton Style="{StaticResource ToolButton}" Kind="SkipPrevious" ToolTip="{l:Loc Read_Previous}" Click="OnReadPreviousClick" />
+                <mz:IconButton x:Name="ReadPauseButton" Style="{StaticResource ToolButton}" Kind="Pause" ToolTip="{l:Loc Read_Pause}" Click="OnReadPauseClick" />
+                <mz:IconButton Style="{StaticResource ToolButton}" Kind="SkipNext" ToolTip="{l:Loc Read_Next}" Click="OnReadNextClick" />
+                <mz:IconToggleButton x:Name="SleepButton" Style="{StaticResource ToolToggle}" Kind="Timer" ToolTip="{l:Loc Read_Sleep}" Click="OnSleepClick" />
             </StackPanel>
-            <ToggleButton x:Name="ReadToggle" Style="{StaticResource IconButton}" Content="&#xE767;" ToolTip="{l:Loc Tip_ReadAloud}" Click="OnReadAloudClick" />
-            <ToggleButton Style="{StaticResource IconButton}" Content="&#xE7B3;" IsChecked="{Binding EyeComfort}" ToolTip="{l:Loc Tip_EyeComfort}" />
-            <ToggleButton x:Name="SettingsToggle" Style="{StaticResource IconButton}" Content="&#xE713;" ToolTip="{l:Loc Tip_Settings}" Click="OnPanelToggle" />
-            <Button Style="{StaticResource IconButton}" Content="&#xE740;" ToolTip="{l:Loc Tip_FullScreen}" Click="OnFullScreenClick" />
+            <mz:IconToggleButton x:Name="ReadToggle" Style="{StaticResource ToolToggle}" Kind="VolumeUp" ToolTip="{l:Loc Tip_ReadAloud}" Click="OnReadAloudClick" />
+            <mz:IconToggleButton Style="{StaticResource ToolToggle}" Kind="Eye" IsChecked="{Binding EyeComfort}" ToolTip="{l:Loc Tip_EyeComfort}" />
+            <mz:IconToggleButton x:Name="SettingsToggle" Style="{StaticResource ToolToggle}" Kind="Settings" ToolTip="{l:Loc Tip_Settings}" Click="OnPanelToggle" />
+            <mz:IconButton Style="{StaticResource ToolButton}" Kind="FullScreen" ToolTip="{l:Loc Tip_FullScreen}" Click="OnFullScreenClick" />
         </StackPanel>
     </Grid>
     </mz:MuzzleWindow.NonClientAreaContent>
@@ -170,7 +150,7 @@
                                         <ColumnDefinition Width="*" />
                                         <ColumnDefinition Width="Auto" />
                                     </Grid.ColumnDefinitions>
-                                    <TextBlock Text="{Binding Glyph}" FontFamily="Segoe Fluent Icons, Segoe MDL2 Assets" FontSize="14" Margin="0,3,10,0" VerticalAlignment="Top"
+                                    <mz:MuzzleIcon Kind="{Binding Icon}" IconSize="16" Margin="0,2,10,0" VerticalAlignment="Top"
                                                    Foreground="{DynamicResource AccentBrush}" />
                                     <StackPanel Grid.Column="1">
                                         <TextBlock Text="{Binding Text}" TextWrapping="Wrap" MaxHeight="60" TextTrimming="CharacterEllipsis" />
@@ -178,8 +158,7 @@
                                         <TextBox Text="{Binding Note, UpdateSourceTrigger=LostFocus}" Margin="0,6,0,0" TextWrapping="Wrap"
                                                  AcceptsReturn="True" ToolTip="{l:Loc Notes_NoteTip}" LostFocus="OnNoteLostFocus" />
                                     </StackPanel>
-                                    <Button Grid.Column="2" Style="{StaticResource IconButton}" Width="28" Height="28" FontSize="11"
-                                            Content="&#xE711;" VerticalAlignment="Top" ToolTip="{l:Loc Notes_Delete}"
+                                    <mz:IconButton Grid.Column="2" Style="{StaticResource ToolButton}" Width="28" Height="28" Margin="0" IconSize="14" Kind="Close" VerticalAlignment="Top" ToolTip="{l:Loc Notes_Delete}"
                                             Click="OnDeleteNoteClick" />
                                 </Grid>
                             </DataTemplate>
@@ -211,10 +190,8 @@
                         <ListBox.ItemTemplate>
                             <DataTemplate>
                                 <StackPanel Margin="0,4">
-                                    <TextBlock TextWrapping="Wrap" MaxHeight="60" TextTrimming="CharacterEllipsis">
-                                        <Run Text="{Binding Before, Mode=OneWay}" /><Run Text="{Binding Match, Mode=OneWay}" FontWeight="Bold"
-                                             Foreground="{DynamicResource AccentBrush}" /><Run Text="{Binding After, Mode=OneWay}" />
-                                    </TextBlock>
+                                    <mz:HighlightTextBlock Text="{Binding Snippet, Mode=OneWay}" HighlightText="{Binding Match, Mode=OneWay}" HighlightFontWeight="Bold"
+                                                           TextWrapping="Wrap" MaxHeight="60" TextTrimming="CharacterEllipsis" />
                                     <TextBlock Text="{Binding Where}" FontSize="12" Opacity="0.65" TextTrimming="CharacterEllipsis" />
                                 </StackPanel>
                             </DataTemplate>
@@ -241,39 +218,46 @@
                             <RowDefinition Height="Auto" />
                             <RowDefinition Height="*" />
                         </Grid.RowDefinitions>
-                        <DockPanel>
-                            <Image DockPanel.Dock="Left" Source="Assets/OmniRead.png" Width="56" Height="56"
+                        <!-- The name keeps its width; the controls beside it are as wide as their texts, which differ a
+                             good deal between languages, and move onto further lines when the page is too narrow. -->
+                        <Grid>
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="Auto" />
+                                <ColumnDefinition Width="Auto" />
+                                <ColumnDefinition Width="*" />
+                            </Grid.ColumnDefinitions>
+                            <Image Source="Assets/OmniRead.png" Width="56" Height="56" VerticalAlignment="Top"
                                    RenderOptions.BitmapScalingMode="HighQuality" />
-                            <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" VerticalAlignment="Center">
-                                <ComboBox Width="150" SelectedValuePath="Tag" SelectedValue="{Binding LibrarySort}"
+                            <StackPanel Grid.Column="1" Margin="14,0" MaxWidth="260" VerticalAlignment="Center">
+                                <TextBlock Text="OmniRead" FontSize="24" FontWeight="SemiBold" />
+                                <TextBlock x:Name="LibraryStatus" Style="{StaticResource Hint}" Margin="0" TextTrimming="CharacterEllipsis"
+                                           TextWrapping="NoWrap" />
+                            </StackPanel>
+                            <WrapPanel Grid.Column="2" HorizontalAlignment="Right" VerticalAlignment="Center" Margin="0,-4">
+                                <ComboBox MinWidth="150" Margin="8,4,0,4" SelectedValuePath="Tag" SelectedValue="{Binding LibrarySort}"
                                           ToolTip="{l:Loc Library_SortTip}">
                                     <ComboBoxItem Content="{l:Loc Library_Sort_Recent}" Tag="{x:Static s:LibrarySort.LastRead}" />
                                     <ComboBoxItem Content="{l:Loc Library_Sort_Title}" Tag="{x:Static s:LibrarySort.Title}" />
                                     <ComboBoxItem Content="{l:Loc Library_Sort_Author}" Tag="{x:Static s:LibrarySort.Author}" />
                                 </ComboBox>
-                                <Button Content="{l:Loc Library_Folders}" Margin="8,0,0,0" Click="OnLibraryFoldersClick" />
-                                <Button Content="{l:Loc Welcome_Open}" Style="{StaticResource Muzzle.Button.Primary}" Margin="8,0,0,0"
+                                <Button Content="{l:Loc Library_Folders}" Margin="8,4,0,4" Click="OnLibraryFoldersClick" />
+                                <Button Content="{l:Loc Welcome_Open}" Style="{StaticResource Muzzle.Button.Primary}" Margin="8,4,0,4"
                                         Padding="14,6" Click="OnOpenClick" />
-                            </StackPanel>
-                            <StackPanel Margin="14,0" VerticalAlignment="Center">
-                                <TextBlock Text="OmniRead" FontSize="24" FontWeight="SemiBold" />
-                                <TextBlock x:Name="LibraryStatus" Style="{StaticResource Hint}" Margin="0" TextTrimming="CharacterEllipsis"
-                                           TextWrapping="NoWrap" />
-                            </StackPanel>
-                        </DockPanel>
+                            </WrapPanel>
+                        </Grid>
                         <!-- Narrowing the shelves: by title or author, by format, and by how far the book has been read. -->
-                        <StackPanel Grid.Row="1" Orientation="Horizontal" Margin="0,18,0,0">
-                            <mz:SearchBar x:Name="LibrarySearchBox" Width="280" mz:MuzzleAssist.Placeholder="{l:Loc Library_SearchHint}"
+                        <WrapPanel Grid.Row="1" Margin="-8,14,0,0">
+                            <mz:SearchBar x:Name="LibrarySearchBox" Width="280" Margin="8,4,0,4" mz:MuzzleAssist.Placeholder="{l:Loc Library_SearchHint}"
                                      TextChanged="OnLibraryFilterChanged" />
-                            <ComboBox x:Name="LibraryFormatCombo" Width="150" Margin="8,0,0,0" SelectionChanged="OnLibraryFilterChanged" />
-                            <ComboBox x:Name="LibraryStateCombo" Width="150" Margin="8,0,0,0" SelectedValuePath="Tag" SelectedIndex="0"
+                            <ComboBox x:Name="LibraryFormatCombo" MinWidth="150" Margin="8,4,0,4" SelectionChanged="OnLibraryFilterChanged" />
+                            <ComboBox x:Name="LibraryStateCombo" MinWidth="150" Margin="8,4,0,4" SelectedValuePath="Tag" SelectedIndex="0"
                                       SelectionChanged="OnLibraryFilterChanged">
                                 <ComboBoxItem Content="{l:Loc Library_Filter_All}" Tag="{x:Static s:ReadState.Any}" />
                                 <ComboBoxItem Content="{l:Loc Library_Filter_Unread}" Tag="{x:Static s:ReadState.Unread}" />
                                 <ComboBoxItem Content="{l:Loc Library_Filter_Reading}" Tag="{x:Static s:ReadState.Reading}" />
                                 <ComboBoxItem Content="{l:Loc Library_Filter_Finished}" Tag="{x:Static s:ReadState.Finished}" />
                             </ComboBox>
-                        </StackPanel>
+                        </WrapPanel>
                         <ListBox x:Name="LibraryList" Grid.Row="2" Margin="-8,10,-8,0" Background="Transparent" BorderThickness="0"
                                  Foreground="{DynamicResource TextBrush}"
                                  ScrollViewer.HorizontalScrollBarVisibility="Disabled" ScrollViewer.CanContentScroll="False"
@@ -281,7 +265,7 @@
                                  AllowDrop="True" DragOver="OnShelfDragOver" DragLeave="OnShelfDragLeave" Drop="OnShelfDrop">
                             <!-- One shelf per folder of books, labelled with the library folder's name and the subfolders under it. -->
                             <ListBox.GroupStyle>
-                                <GroupStyle>
+                                <GroupStyle ContainerStyle="{StaticResource HeadedGroup}">
                                     <GroupStyle.HeaderTemplate>
                                         <DataTemplate>
                                             <!-- Shelves the reader made carry a tag, and a right-click menu to rename or delete them.
@@ -290,9 +274,8 @@
                                                         Cursor="SizeAll" ToolTip="{l:Loc Library_ShelfDragTip}"
                                                         MouseLeftButtonDown="OnShelfMouseDown" MouseMove="OnShelfMouseMove"
                                                         MouseRightButtonUp="OnShelfRightClick">
-                                                <TextBlock Text="&#xE8EC;" FontFamily="Segoe Fluent Icons, Segoe MDL2 Assets" FontSize="14"
-                                                             Margin="0,0,8,0" VerticalAlignment="Center" Foreground="{DynamicResource AccentBrush}"
-                                                           Visibility="{Binding Name.IsCollection, Converter={StaticResource Visible}}" />
+                                                <mz:MuzzleIcon Kind="Tag" IconSize="16" Margin="0,0,8,0" VerticalAlignment="Center" Foreground="{DynamicResource AccentBrush}"
+                                                               Visibility="{Binding Name.IsCollection, Converter={StaticResource Visible}}" />
                                                 <TextBlock Text="{Binding Name.Name}" FontSize="16" FontWeight="SemiBold" Foreground="{DynamicResource TextBrush}" />
                                                 <TextBlock Text="{Binding ItemCount}" FontSize="13" Margin="10,0,0,2" VerticalAlignment="Bottom"
                                                            Foreground="{DynamicResource MutedBrush}" />
@@ -303,7 +286,7 @@
                             </ListBox.GroupStyle>
                             <!-- Covers stand close together; the row padding of an ordinary list would push them apart. -->
                             <ListBox.ItemContainerStyle>
-                                <Style TargetType="ListBoxItem" BasedOn="{StaticResource {x:Type ListBoxItem}}">
+                                <Style TargetType="ListBoxItem" BasedOn="{StaticResource Muzzle.ListBoxItem.Tile}">
                                     <Setter Property="Padding" Value="6,2" />
                                     <Setter Property="Margin" Value="0" />
                                 </Style>
@@ -318,17 +301,17 @@
                                     <StackPanel Width="150" Margin="2,6" ToolTip="{Binding Path}">
                                         <StackPanel.ContextMenu>
                                             <ContextMenu>
-                                                <MenuItem Header="{l:Loc Library_Menu_Open}" Click="OnLibraryMenuOpen" />
-                                                <MenuItem Header="{l:Loc Library_Menu_ShowInFolder}" Click="OnLibraryMenuShowInFolder" />
-                                                <MenuItem Header="{l:Loc Library_Menu_CopyPath}" Click="OnLibraryMenuCopyPath" />
+                                                <MenuItem Header="{l:Loc Library_Menu_Open}" mz:MenuItemAssist.Icon="Book" Click="OnLibraryMenuOpen" />
+                                                <MenuItem Header="{l:Loc Library_Menu_ShowInFolder}" mz:MenuItemAssist.Icon="FolderOpen" Click="OnLibraryMenuShowInFolder" />
+                                                <MenuItem Header="{l:Loc Library_Menu_CopyPath}" mz:MenuItemAssist.Icon="Copy" Click="OnLibraryMenuCopyPath" />
                                                 <Separator />
                                                 <!-- Filled when it opens; the empty entry only makes the arrow appear. -->
-                                                <MenuItem Header="{l:Loc Library_Menu_Collections}" SubmenuOpened="OnLibraryCollectionsOpened">
+                                                <MenuItem Header="{l:Loc Library_Menu_Collections}" mz:MenuItemAssist.Icon="Tag" SubmenuOpened="OnLibraryCollectionsOpened">
                                                     <MenuItem />
                                                 </MenuItem>
-                                                <MenuItem Header="{l:Loc Library_Menu_Details}" Click="OnLibraryMenuDetails" />
+                                                <MenuItem Header="{l:Loc Library_Menu_Details}" mz:MenuItemAssist.Icon="Edit" Click="OnLibraryMenuDetails" />
                                                 <Separator />
-                                                <MenuItem Header="{l:Loc Library_Menu_Forget}" Click="OnLibraryMenuForget" />
+                                                <MenuItem Header="{l:Loc Library_Menu_Forget}" mz:MenuItemAssist.Icon="Reset" Click="OnLibraryMenuForget" />
                                             </ContextMenu>
                                         </StackPanel.ContextMenu>
                                         <Grid Height="216">
@@ -336,8 +319,7 @@
                                             <Border CornerRadius="4" Background="{DynamicResource HoverBrush}"
                                                     BorderBrush="{DynamicResource DividerBrush}" BorderThickness="1">
                                                 <TextBlock Text="{Binding Title}" TextWrapping="Wrap" TextAlignment="Center"
-                                                           VerticalAlignment="Center" Margin="12" FontFamily="Georgia" FontSize="15" FontWeight="Normal"
-                                                           Foreground="{DynamicResource TextBrush}"
+                                                           VerticalAlignment="Center" Margin="12" FontFamily="Georgia" FontSize="15"
                                                            MaxHeight="150" TextTrimming="CharacterEllipsis" />
                                             </Border>
                                             <Image Source="{Binding Cover}" Stretch="UniformToFill" />
@@ -346,12 +328,11 @@
                                                 <TextBlock Text="{Binding Format}" Foreground="White" FontSize="10" />
                                             </Border>
                                         </Grid>
-                                        <ProgressBar Height="3" Maximum="1" Value="{Binding Progress, Mode=OneWay}" Margin="0,6,0,0"
+                                        <ProgressBar Style="{StaticResource Muzzle.ProgressBar.Thin}" Height="3" Maximum="1" Value="{Binding Progress, Mode=OneWay}" Margin="0,6,0,0"
                                                      Foreground="{DynamicResource AccentBrush}" />
-                                        <TextBlock Text="{Binding Title}" FontWeight="SemiBold" TextTrimming="CharacterEllipsis" Foreground="{DynamicResource TextBrush}"
+                                        <TextBlock Text="{Binding Title}" FontWeight="SemiBold" TextTrimming="CharacterEllipsis"
                                                    Margin="0,6,0,0" />
-                                        <TextBlock Text="{Binding Subtitle}" FontSize="12" FontWeight="Normal" Opacity="0.65" TextTrimming="CharacterEllipsis"
-                                                   Foreground="{DynamicResource TextBrush}" />
+                                        <TextBlock Text="{Binding Subtitle}" FontSize="12" Opacity="0.65" TextTrimming="CharacterEllipsis" />
                                     </StackPanel>
                                 </DataTemplate>
                             </ListBox.ItemTemplate>
@@ -383,20 +364,12 @@
                     </Popup>
 
                     <!-- 20-20-20 break reminder -->
-                    <Border x:Name="BreakBanner" Visibility="Collapsed" HorizontalAlignment="Center" Margin="16,12,16,8" Padding="18,14"
-                            CornerRadius="10" Background="{DynamicResource ChromeBrush}" BorderBrush="{DynamicResource DividerBrush}"
-                            BorderThickness="1">
-                        <StackPanel Orientation="Horizontal">
-                            <TextBlock Text="&#xE7B3;" FontFamily="Segoe Fluent Icons, Segoe MDL2 Assets" FontSize="22"
-                                       VerticalAlignment="Center" Foreground="{DynamicResource AccentBrush}" />
-                            <StackPanel Margin="14,0,18,0" Width="300">
-                                <TextBlock Text="{l:Loc Break_Title}" FontWeight="SemiBold" />
-                                <TextBlock x:Name="BreakText" TextWrapping="Wrap" Margin="0,2,0,0" />
-                                <ProgressBar x:Name="BreakProgress" Height="3" Maximum="20" Margin="0,8,0,0" />
-                            </StackPanel>
-                            <Button Content="{l:Loc Break_Dismiss}" VerticalAlignment="Center" Click="OnBreakDismissClick" />
-                        </StackPanel>
-                    </Border>
+                    <mz:InfoBar x:Name="BreakBanner" IsOpen="False" IsClosable="False" HorizontalAlignment="Center" MaxWidth="620" Margin="16,12,16,8"
+                                Title="{l:Loc Break_Title}">
+                        <mz:InfoBar.ActionContent>
+                            <Button Content="{l:Loc Break_Dismiss}" Click="OnBreakDismissClick" />
+                        </mz:InfoBar.ActionContent>
+                    </mz:InfoBar>
                 </Grid>
             </Border>
 
@@ -407,7 +380,7 @@
                     <!-- Things that are done rather than set have no place in a property grid; they sit beneath it. -->
                     <WrapPanel DockPanel.Dock="Bottom" Margin="10,6,10,12">
                         <WrapPanel.Resources>
-                            <Style TargetType="Button" BasedOn="{StaticResource {x:Type Button}}">
+                            <Style TargetType="Button" BasedOn="{StaticResource Muzzle.Button.Compact}">
                                 <Setter Property="Margin" Value="4" />
                             </Style>
                         </WrapPanel.Resources>
@@ -420,6 +393,7 @@
                         <Button Content="{l:Loc Backup_Restore}" Click="OnRestoreClick" />
                     </WrapPanel>
                     <mz:PropertyGrid x:Name="SettingsGrid" Margin="6,6,6,0" SortMode="Declared" ShowHeader="False" ShowTypeNames="False" ShowSearchBox="False" ShowResetButtons="True"
+                                    ShowCategoryCounts="False" RangeValueDisplay="Label"
                                     LabelWidth="205" MinLabelWidth="205" MaxLabelWidth="240" Padding="4" mz:MuzzleAssist.ShadowDepth="None"
                                         Background="Transparent" BorderThickness="0" />
                 </DockPanel>
@@ -435,11 +409,11 @@
                 <ColumnDefinition Width="2*" />
                 <ColumnDefinition Width="Auto" />
             </Grid.ColumnDefinitions>
-            <Button x:Name="PreviousChapterButton" Style="{StaticResource IconButton}" Height="28" FontSize="12" Content="&#xE892;"
+            <mz:IconButton x:Name="PreviousChapterButton" Style="{StaticResource ToolButton}" Height="28" IconSize="14" Kind="SkipPrevious"
                     ToolTip="{l:Loc Tip_PreviousChapter}" Click="OnPreviousChapterClick" IsEnabled="False" />
             <TextBlock x:Name="ChapterText" Grid.Column="1" Margin="8,0" VerticalAlignment="Center" FontSize="12"
                        TextTrimming="CharacterEllipsis" Foreground="{DynamicResource MutedBrush}" />
-            <ProgressBar x:Name="BookProgress" Grid.Column="2" Height="3" Maximum="1" VerticalAlignment="Center"
+            <ProgressBar x:Name="BookProgress" Style="{StaticResource Muzzle.ProgressBar.Thin}" Grid.Column="2" Height="3" Maximum="1" VerticalAlignment="Center"
                          Foreground="{DynamicResource AccentBrush}" />
             <StackPanel Grid.Column="3" Orientation="Horizontal" HorizontalAlignment="Right" Margin="8,0">
                 <!-- The page being read; typing a number and pressing Enter goes to that page. -->
@@ -456,8 +430,7 @@
                 </StackPanel>
                 <TextBlock x:Name="PageText" VerticalAlignment="Center" FontSize="12" Foreground="{DynamicResource MutedBrush}" />
             </StackPanel>
-            <Button x:Name="NextChapterButton" Grid.Column="4" Style="{StaticResource IconButton}" Height="28" FontSize="12"
-                    Content="&#xE893;" ToolTip="{l:Loc Tip_NextChapter}" Click="OnNextChapterClick" IsEnabled="False" />
+            <mz:IconButton x:Name="NextChapterButton" Grid.Column="4" Style="{StaticResource ToolButton}" Height="28" IconSize="14" Kind="SkipNext" ToolTip="{l:Loc Tip_NextChapter}" Click="OnNextChapterClick" IsEnabled="False" />
         </Grid>
     </Grid>
 </mz:MuzzleWindow>

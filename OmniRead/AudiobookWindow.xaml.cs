@@ -35,19 +35,12 @@ public partial class AudiobookWindow : MuzzleWindow {
         ChapterChoice.Content = Localizer.Format("Audiobook_ThisChapter", book.Chapters[chapter].Title);
         BookChoice.Content = Localizer.Format("Audiobook_WholeBook", book.Chapters.Count);
         string name = string.Concat(title.Select(static c => Path.GetInvalidFileNameChars().Contains(c) ? ' ' : c)).Trim().TrimEnd('.');
-        FolderBox.Text = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.MyMusic), name);
+        FolderBox.Path = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.MyMusic), name);
         StatusText.Text = Localizer.Get("Audiobook_Ready");
     }
 
-    private void OnBrowseClick(object sender, RoutedEventArgs e) {
-        OpenFolderDialog dialog = new() { Title = Localizer.Get("Audiobook_Folder") };
-        if (dialog.ShowDialog(this) == true) {
-            FolderBox.Text = dialog.FolderName;
-        }
-    }
-
     private async void OnStartClick(object sender, RoutedEventArgs e) {
-        string folder = FolderBox.Text.Trim();
+        string folder = (FolderBox.Path ?? "").Trim();
         if (folder.Length == 0) {
             return;
         }

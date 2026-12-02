@@ -10,7 +10,10 @@ using OmniRead.Models;
 namespace OmniRead;
 
 /// <summary>One place the search text was found. <see cref="Offset"/> is where the match starts in its block.</summary>
-public sealed record SearchHit(int ChapterIndex, int BlockIndex, int Offset, string Before, string Match, string After, string Where);
+public sealed record SearchHit(int ChapterIndex, int BlockIndex, int Offset, string Before, string Match, string After, string Where) {
+    /// <summary>The line shown in the list: the match with the words round it.</summary>
+    public string Snippet => Before + Match + After;
+}
 
 /// <summary>Searching the whole book.</summary>
 public partial class MainWindow {

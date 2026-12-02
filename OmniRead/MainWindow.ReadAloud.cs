@@ -154,7 +154,7 @@ public partial class MainWindow {
 
     private void SetPaused(bool paused) {
         _narrator.Paused = paused;
-        ReadPauseButton.Content = paused ? "" : "";
+        ReadPauseButton.Kind = paused ? Muzzle.Theme.Controls.MuzzleIconKind.Play : Muzzle.Theme.Controls.MuzzleIconKind.Pause;
         ReadPauseButton.ToolTip = Localizer.Get(paused ? "Read_Resume" : "Read_Pause");
     }
 

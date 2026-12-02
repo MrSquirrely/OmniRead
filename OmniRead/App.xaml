@@ -26,6 +26,21 @@
                 <Setter Property="Foreground" Value="{DynamicResource TextBrush}" />
             </Style>
 
+            <!-- A group of list rows under the heading its list draws for it. The control library's own group
+                 shows only the group's name, and would ignore that heading. -->
+            <Style x:Key="HeadedGroup" TargetType="GroupItem">
+                <Setter Property="Template">
+                    <Setter.Value>
+                        <ControlTemplate TargetType="GroupItem">
+                            <StackPanel>
+                                <ContentPresenter />
+                                <ItemsPresenter />
+                            </StackPanel>
+                        </ControlTemplate>
+                    </Setter.Value>
+                </Setter>
+            </Style>
+
             <!-- Rows of two drop-downs in the settings grid. -->
             <DataTemplate x:Key="FontItemTemplate">
                 <TextBlock Text="{Binding Name}" FontFamily="{Binding Family}" FontSize="16" />

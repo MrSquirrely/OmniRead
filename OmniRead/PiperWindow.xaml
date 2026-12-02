@@ -38,7 +38,7 @@
                  HorizontalContentAlignment="Stretch">
             <!-- One section per language. -->
             <ListBox.GroupStyle>
-                <GroupStyle>
+                <GroupStyle ContainerStyle="{StaticResource HeadedGroup}">
                     <GroupStyle.HeaderTemplate>
                         <DataTemplate>
                             <TextBlock Text="{Binding Name}" FontSize="15" FontWeight="SemiBold" Margin="4,16,4,6"

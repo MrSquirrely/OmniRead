@@ -23,15 +23,12 @@
             <RadioButton GroupName="Format" Content="{l:Loc Audiobook_FormatWave}" HorizontalAlignment="Left" Margin="0,6,0,0" />
 
             <TextBlock Text="{l:Loc Audiobook_Folder}" Margin="0,14,0,4" />
-            <DockPanel>
-                <Button DockPanel.Dock="Right" Content="{l:Loc Audiobook_Browse}" Margin="8,0,0,0" Click="OnBrowseClick" />
-                <TextBox x:Name="FolderBox" />
-            </DockPanel>
+            <mz:PathPicker x:Name="FolderBox" Mode="Folder" Title="{l:Loc Audiobook_Folder}" />
             <TextBlock Text="{l:Loc Audiobook_FolderHint}" Margin="0,4,0,0" FontSize="12" TextWrapping="Wrap"
                        Foreground="{DynamicResource MutedBrush}" />
         </StackPanel>
 
-        <ProgressBar x:Name="Progress" Height="4" Maximum="1" Margin="0,18,0,0" Foreground="{DynamicResource AccentBrush}" />
+        <ProgressBar x:Name="Progress" Style="{StaticResource Muzzle.ProgressBar.Thin}" Height="4" Maximum="1" Margin="0,18,0,0" Foreground="{DynamicResource AccentBrush}" />
         <TextBlock x:Name="StatusText" Margin="0,8,0,0" TextWrapping="Wrap" MinHeight="40" />
 
         <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" Margin="0,12,0,0">

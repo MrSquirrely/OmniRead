@@ -54,6 +54,7 @@ public partial class MainWindow : MuzzleWindow {
         }
 
         SettingsEditors.Voices = Narrator.Voices;
+        SettingsGrid.ValueFormatter = SettingsEditors.FormatValue;
         LoadFonts();
         // Deferred until the window is loaded: before that there is no dispatcher context for an await to return to.
         Loaded += (_, _) => RefreshRecent();
@@ -518,30 +519,30 @@ public partial class MainWindow : MuzzleWindow {
     }
 
     private void ShowBreakReminder() {
-        if ((_book is null) || !IsActive || (BreakBanner.Visibility == Visibility.Visible)) {
+        if ((_book is null) || !IsActive || BreakBanner.IsOpen) {
             return;
         }
         _breakSecondsLeft = BreakSeconds;
-        BreakProgress.Value = 0;
-        BreakText.Text = Localizer.Format("Break_Start", BreakSeconds);
-        BreakBanner.Visibility = Visibility.Visible;
+        BreakBanner.Progress = 0;
+        BreakBanner.Message = Localizer.Format("Break_Start", BreakSeconds);
+        BreakBanner.IsOpen = true;
         _breakCountdown.Start();
     }
 
     private void OnBreakCountdown() {
         _breakSecondsLeft--;
-        BreakProgress.Value = BreakSeconds - _breakSecondsLeft;
+        BreakBanner.Progress = (BreakSeconds - _breakSecondsLeft) / (double)BreakSeconds;
         if (_breakSecondsLeft <= 0) {
             HideBreakReminder();
         }
         else {
-            BreakText.Text = Localizer.Format("Break_Remaining", _breakSecondsLeft);
+            BreakBanner.Message = Localizer.Format("Break_Remaining", _breakSecondsLeft);
         }
     }
 
     private void HideBreakReminder() {
         _breakCountdown.Stop();
-        BreakBanner.Visibility = Visibility.Collapsed;
+        BreakBanner.IsOpen = false;
     }
 
     private void OnBreakDismissClick(object sender, RoutedEventArgs e) {
