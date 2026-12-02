@@ -5,6 +5,8 @@ using System.Windows;
 
 using Microsoft.Win32;
 
+using Muzzle.Theme.Controls;
+
 using OmniRead.Localization;
 using OmniRead.Models;
 using OmniRead.Services;
@@ -15,7 +17,7 @@ namespace OmniRead;
 /// Turns a chapter or the whole book into audio files with the read-aloud voice. The window does not block the
 /// reader: the export runs in the background and the book can be read meanwhile. Closing the window cancels it.
 /// </summary>
-public partial class AudiobookWindow : HandyControl.Controls.Window {
+public partial class AudiobookWindow : MuzzleWindow {
     private readonly Book _book;
     private readonly int _chapter;
     private readonly string _voiceId;
@@ -33,19 +35,12 @@ public partial class AudiobookWindow : HandyControl.Controls.Window {
         ChapterChoice.Content = Localizer.Format("Audiobook_ThisChapter", book.Chapters[chapter].Title);
         BookChoice.Content = Localizer.Format("Audiobook_WholeBook", book.Chapters.Count);
         string name = string.Concat(title.Select(static c => Path.GetInvalidFileNameChars().Contains(c) ? ' ' : c)).Trim().TrimEnd('.');
-        FolderBox.Text = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.MyMusic), name);
+        FolderBox.Path = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.MyMusic), name);
         StatusText.Text = Localizer.Get("Audiobook_Ready");
     }
 
-    private void OnBrowseClick(object sender, RoutedEventArgs e) {
-        OpenFolderDialog dialog = new() { Title = Localizer.Get("Audiobook_Folder") };
-        if (dialog.ShowDialog(this) == true) {
-            FolderBox.Text = dialog.FolderName;
-        }
-    }
-
     private async void OnStartClick(object sender, RoutedEventArgs e) {
-        string folder = FolderBox.Text.Trim();
+        string folder = (FolderBox.Path ?? "").Trim();
         if (folder.Length == 0) {
             return;
         }

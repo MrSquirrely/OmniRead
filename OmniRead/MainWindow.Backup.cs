@@ -8,7 +8,7 @@ using Microsoft.Win32;
 using OmniRead.Localization;
 using OmniRead.Services;
 
-using MessageBox = HandyControl.Controls.MessageBox;
+using MessageBox = Muzzle.Theme.Controls.MessageBox;
 
 namespace OmniRead;
 

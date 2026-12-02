@@ -4,10 +4,12 @@ using System.Windows.Media;
 
 using Microsoft.Win32;
 
+using Muzzle.Theme.Controls;
+
 using OmniRead.Localization;
 using OmniRead.Services;
 
-using MessageBox = HandyControl.Controls.MessageBox;
+using MessageBox = Muzzle.Theme.Controls.MessageBox;
 
 namespace OmniRead;
 
@@ -15,7 +17,7 @@ namespace OmniRead;
 /// Corrects a book's title, author, cover and place in its series as the library shows them. The book file is never changed: the
 /// corrections are kept with the settings.
 /// </summary>
-public partial class BookDetailsWindow : HandyControl.Controls.Window {
+public partial class BookDetailsWindow : MuzzleWindow {
     private readonly ImageSource? _shownCover;
     private string? _cover;
 

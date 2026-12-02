@@ -1,15 +1,15 @@
 using System.ComponentModel;
 using System.Diagnostics;
 using System.IO;
-using System.Runtime.InteropServices;
 using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Controls.Primitives;
 using System.Windows.Data;
 using System.Windows.Input;
-using System.Windows.Interop;
 using System.Windows.Media;
 using System.Windows.Threading;
+
+using Muzzle.Theme.Controls;
 
 using OmniRead.Formats;
 using OmniRead.Localization;
@@ -18,11 +18,11 @@ using OmniRead.Services;
 
 using Microsoft.Win32;
 
-using MessageBox = HandyControl.Controls.MessageBox;
+using MessageBox = Muzzle.Theme.Controls.MessageBox;
 
 namespace OmniRead;
 
-public partial class MainWindow : HandyControl.Controls.Window {
+public partial class MainWindow : MuzzleWindow {
     private const int MaxRecentBooks = 12;
     private const int BreakSeconds = 20;
 
@@ -39,7 +39,6 @@ public partial class MainWindow : HandyControl.Controls.Window {
     private ViewMode _activeMode;
     private bool _suppressEvents;
     private bool _fullScreen;
-    private WindowState _restoreState;
     private int _breakSecondsLeft;
 
     public MainWindow(string[] args) {
@@ -55,6 +54,7 @@ public partial class MainWindow : HandyControl.Controls.Window {
         }
 
         SettingsEditors.Voices = Narrator.Voices;
+        SettingsGrid.ValueFormatter = SettingsEditors.FormatValue;
         LoadFonts();
         // Deferred until the window is loaded: before that there is no dispatcher context for an await to return to.
         Loaded += (_, _) => RefreshRecent();
@@ -471,19 +471,9 @@ public partial class MainWindow : HandyControl.Controls.Window {
         ScheduleSave();
     }
 
-    [DllImport("dwmapi.dll")]
-    private static extern int DwmSetWindowAttribute(IntPtr window, int attribute, ref int value, int size);
-
     private void ApplyTheme() {
         ThemeManager.Apply(_settings);
         ApplyReaderTheme();
-        // The Mica backdrop is light or dark as the window says it is; it has to agree with the text drawn on it.
-        IntPtr handle = new WindowInteropHelper(this).Handle;
-        if (handle != IntPtr.Zero) {
-            const int UseImmersiveDarkMode = 20;
-            int dark = ThemeManager.Current.IsDark ? 1 : 0;
-            _ = DwmSetWindowAttribute(handle, UseImmersiveDarkMode, ref dark, sizeof(int));
-        }
     }
 
     private void OnSystemThemeChanged() {
@@ -529,30 +519,30 @@ public partial class MainWindow : HandyControl.Controls.Window {
     }
 
     private void ShowBreakReminder() {
-        if ((_book is null) || !IsActive || (BreakBanner.Visibility == Visibility.Visible)) {
+        if ((_book is null) || !IsActive || BreakBanner.IsOpen) {
             return;
         }
         _breakSecondsLeft = BreakSeconds;
-        BreakProgress.Value = 0;
-        BreakText.Text = Localizer.Format("Break_Start", BreakSeconds);
-        BreakBanner.Visibility = Visibility.Visible;
+        BreakBanner.Progress = 0;
+        BreakBanner.Message = Localizer.Format("Break_Start", BreakSeconds);
+        BreakBanner.IsOpen = true;
         _breakCountdown.Start();
     }
 
     private void OnBreakCountdown() {
         _breakSecondsLeft--;
-        BreakProgress.Value = BreakSeconds - _breakSecondsLeft;
+        BreakBanner.Progress = (BreakSeconds - _breakSecondsLeft) / (double)BreakSeconds;
         if (_breakSecondsLeft <= 0) {
             HideBreakReminder();
         }
         else {
-            BreakText.Text = Localizer.Format("Break_Remaining", _breakSecondsLeft);
+            BreakBanner.Message = Localizer.Format("Break_Remaining", _breakSecondsLeft);
         }
     }
 
     private void HideBreakReminder() {
         _breakCountdown.Stop();
-        BreakBanner.Visibility = Visibility.Collapsed;
+        BreakBanner.IsOpen = false;
     }
 
     private void OnBreakDismissClick(object sender, RoutedEventArgs e) {
@@ -582,22 +572,8 @@ public partial class MainWindow : HandyControl.Controls.Window {
 
     private void ToggleFullScreen() {
         _fullScreen = !_fullScreen;
-        if (_fullScreen) {
-            _restoreState = WindowState;
-            // Leaving the maximized state first makes Windows re-measure the borderless window over the taskbar.
-            WindowState = WindowState.Normal;
-            WindowStyle = WindowStyle.None;
-            WindowState = WindowState.Maximized;
-        }
-        else {
-            WindowStyle = WindowStyle.SingleBorderWindow;
-            WindowState = _restoreState;
-        }
-        // The title bar is part of the window's template. It is hidden here rather than through the window's own
-        // full-screen switch, which fails when the title bar's height reaches zero.
-        if (Template.FindName("PART_NonClientArea", this) is FrameworkElement titleBar) {
-            titleBar.Visibility = _fullScreen ? Visibility.Collapsed : Visibility.Visible;
-        }
+        // The window covers the screen and hides its title bar, and puts both back afterwards.
+        IsFullScreen = _fullScreen;
         Visibility chrome = _fullScreen ? Visibility.Collapsed : Visibility.Visible;
         Toolbar.Visibility = chrome;
         StatusBar.Visibility = chrome;

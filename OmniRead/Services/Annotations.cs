@@ -34,7 +34,9 @@ public sealed class Annotation {
     public DateTime Created { get; set; }
 
     [JsonIgnore]
-    public string Glyph => (Kind == AnnotationKind.Bookmark) ? "" : "";
+    public Muzzle.Theme.Controls.MuzzleIconKind Icon => (Kind == AnnotationKind.Bookmark)
+        ? Muzzle.Theme.Controls.MuzzleIconKind.Bookmark
+        : Muzzle.Theme.Controls.MuzzleIconKind.Highlighter;
 
     /// <summary>The chapter title, filled in when the book is open.</summary>
     [JsonIgnore]

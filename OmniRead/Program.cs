@@ -14,6 +14,7 @@ public static class Program {
         Localizer.Apply(SettingsStore.Load().Language);
         App app = new();
         app.InitializeComponent();
+        app.ConfigureControls();
         app.Run(new MainWindow(args));
     }
 }

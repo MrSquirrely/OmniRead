@@ -24,20 +24,14 @@ public sealed class SettingHelpAttribute(string key) : DescriptionAttribute {
     public override string Description => Localizer.Get(key);
 }
 
-/// <summary>Where the setting stands in the grid. The grid would otherwise sort headings and settings by name.</summary>
+/// <summary>The resource key of the format a numeric setting's value is shown in beside its slider.</summary>
 [AttributeUsage(AttributeTargets.Property)]
-public sealed class SettingOrderAttribute(int order) : Attribute {
-    public int Order { get; } = order;
+public sealed class SettingFormatAttribute(string key) : Attribute {
+    public string Key { get; } = key;
 }
 
-/// <summary>Limits and step of a numeric setting's slider, and the resource key of the format its value is shown in.</summary>
-[AttributeUsage(AttributeTargets.Property)]
-public sealed class SettingRangeAttribute(double minimum, double maximum, double step, string format) : Attribute {
-    public double Minimum { get; } = minimum;
-
-    public double Maximum { get; } = maximum;
-
-    public double Step { get; } = step;
-
-    public string Format { get; } = format;
+/// <summary>The text shown for one value of a setting that is a choice among a few, taken from the string resources.</summary>
+[AttributeUsage(AttributeTargets.Field)]
+public sealed class SettingLabelAttribute(string key) : DescriptionAttribute {
+    public override string Description => Localizer.Get(key);
 }

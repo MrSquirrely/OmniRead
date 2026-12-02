@@ -2,13 +2,15 @@ using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Shapes;
 
+using Muzzle.Theme.Controls;
+
 using OmniRead.Localization;
 using OmniRead.Services;
 
 namespace OmniRead;
 
 /// <summary>Reading time per day for the last thirty days, against the daily goal.</summary>
-public partial class StatsWindow : HandyControl.Controls.Window {
+public partial class StatsWindow : MuzzleWindow {
     private const int Days = 30;
     private const double ChartHeight = 180;
 
@@ -34,11 +36,11 @@ public partial class StatsWindow : HandyControl.Controls.Window {
         DateTime today = DateTime.Today;
         double[] seconds = [.. Enumerable.Range(0, Days).Select(index => stats.SecondsOn(today.AddDays(index - Days + 1)))];
 
-        TodayText.Text = Duration(stats.TodaySeconds);
-        TodayGoalText.Text = (goal > 0) ? Localizer.Format("History_OfGoal", Duration(goal)) : "";
-        StreakText.Text = (goal > 0) ? Localizer.Format("History_Days", stats.Streak(goal)) : "–";
-        MonthText.Text = Duration(seconds.Sum());
-        TotalText.Text = Duration(stats.SecondsRead);
+        TodayTile.Value = Duration(stats.TodaySeconds);
+        TodayTile.Caption = (goal > 0) ? Localizer.Format("History_OfGoal", Duration(goal)) : "";
+        StreakTile.Value = (goal > 0) ? Localizer.Format("History_Days", stats.Streak(goal)) : "–";
+        MonthTile.Value = Duration(seconds.Sum());
+        TotalTile.Value = Duration(stats.SecondsRead);
 
         // The tallest bar fills the chart, and the goal line is always within it.
         double top = Math.Max(Math.Max(seconds.Max(), goal), 60) * 1.08;

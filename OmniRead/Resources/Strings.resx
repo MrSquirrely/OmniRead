@@ -328,7 +328,6 @@ Continue?</value></data>
   <data name="Audiobook_FormatWave" xml:space="preserve"><value>WAV, uncompressed</value></data>
   <data name="Audiobook_Folder" xml:space="preserve"><value>Save in folder</value></data>
   <data name="Audiobook_FolderHint" xml:space="preserve"><value>The folder is created if it does not exist. Files of the same name are replaced.</value></data>
-  <data name="Audiobook_Browse" xml:space="preserve"><value>Browse…</value></data>
   <data name="Audiobook_Start" xml:space="preserve"><value>Export</value></data>
   <data name="Audiobook_Ready" xml:space="preserve"><value>You can keep reading while the export runs. Closing this window cancels it.</value></data>
   <data name="Audiobook_Working" xml:space="preserve"><value>Chapter {0} of {1}: {2}</value></data>
@@ -345,4 +344,8 @@ Continue?</value></data>
   <data name="Status_OfPages" xml:space="preserve"><value>of {0}</value></data>
   <data name="Tip_GoToPage" xml:space="preserve"><value>Go to page: type a number and press Enter (Ctrl+G)</value></data>
   <data name="Settings_Reset" xml:space="preserve"><value>Reset to default</value></data>
+  <data name="Settings_SelectPrompt" xml:space="preserve"><value>Select a setting</value></data>
+  <data name="Settings_DescriptionPrompt" xml:space="preserve"><value>Its description appears here.</value></data>
+  <data name="Piper_UninstallAll" xml:space="preserve"><value>Remove Piper and the voices</value></data>
+  <data name="Piper_UninstallKeep" xml:space="preserve"><value>Keep the voices</value></data>
 </root>
