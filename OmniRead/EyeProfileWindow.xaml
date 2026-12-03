@@ -1,0 +1,139 @@
+<mz:MuzzleWindow x:Class="OmniRead.EyeProfileWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:l="clr-namespace:OmniRead.Localization"
+        xmlns:mz="http://schemas.muzzle.dev/wpf"
+        NonClientAreaBackground="{DynamicResource TitleBarBrush}" NonClientAreaForeground="{DynamicResource TextBrush}"
+        Title="{l:Loc Profile_Builder_Title}" Icon="Assets/OmniRead.ico"
+        Width="900" SizeToContent="Height" ResizeMode="NoResize"
+        WindowStartupLocation="CenterOwner" ShowInTaskbar="False"
+        Background="{DynamicResource PanelBrush}" Foreground="{DynamicResource TextBrush}"
+        FontFamily="Segoe UI Variable Text, Segoe UI" FontSize="14">
+    <Window.Resources>
+        <!-- A slider with its value written beside it. -->
+        <Style x:Key="Amount" TargetType="Slider" BasedOn="{StaticResource {x:Type Slider}}">
+            <Setter Property="IsSnapToTickEnabled" Value="True" />
+            <Setter Property="TickFrequency" Value="0.05" />
+            <Setter Property="SmallChange" Value="0.05" />
+            <Setter Property="LargeChange" Value="0.1" />
+            <Setter Property="VerticalAlignment" Value="Center" />
+        </Style>
+        <Style x:Key="AmountText" TargetType="TextBlock">
+            <Setter Property="Grid.Column" Value="1" />
+            <Setter Property="Width" Value="48" />
+            <Setter Property="TextAlignment" Value="Right" />
+            <Setter Property="VerticalAlignment" Value="Center" />
+            <Setter Property="Foreground" Value="{DynamicResource MutedBrush}" />
+        </Style>
+    </Window.Resources>
+    <Grid Margin="20">
+        <Grid.ColumnDefinitions>
+            <ColumnDefinition Width="460" />
+            <ColumnDefinition Width="*" />
+        </Grid.ColumnDefinitions>
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="Auto" />
+        </Grid.RowDefinitions>
+
+        <!-- What the profile is made of -->
+        <mz:Form mz:FormField.LabelPlacement="Left">
+            <mz:FormField Label="{l:Loc Profile_Builder_StartFrom}" Hint="{l:Loc Profile_Builder_StartFromHint}">
+                <ComboBox x:Name="StartCombo" ItemTemplate="{StaticResource ProfileItemTemplate}" SelectionChanged="OnStartChanged" />
+            </mz:FormField>
+            <mz:FormField Label="{l:Loc Profile_Builder_Page}">
+                <mz:ColorPickerDropDown x:Name="PagePicker" ShowAlpha="False" />
+            </mz:FormField>
+            <mz:FormField Label="{l:Loc Profile_Builder_Text}">
+                <mz:ColorPickerDropDown x:Name="TextPicker" ShowAlpha="False" />
+            </mz:FormField>
+            <mz:FormField Label="{l:Loc Profile_Builder_Accent}" Hint="{l:Loc Profile_Builder_AccentHint}">
+                <mz:ColorPickerDropDown x:Name="AccentPicker" ShowAlpha="False" />
+            </mz:FormField>
+            <mz:FormField Label="{l:Loc Settings_Warmth}">
+                <Grid>
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="*" />
+                        <ColumnDefinition Width="Auto" />
+                    </Grid.ColumnDefinitions>
+                    <Slider x:Name="WarmthSlider" Style="{StaticResource Amount}" Maximum="1" ValueChanged="OnAmountChanged" />
+                    <TextBlock x:Name="WarmthText" Style="{StaticResource AmountText}" />
+                </Grid>
+            </mz:FormField>
+            <mz:FormField Label="{l:Loc Settings_Dim}">
+                <Grid>
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="*" />
+                        <ColumnDefinition Width="Auto" />
+                    </Grid.ColumnDefinitions>
+                    <Slider x:Name="DimSlider" Style="{StaticResource Amount}" Maximum="1" ValueChanged="OnAmountChanged" />
+                    <TextBlock x:Name="DimText" Style="{StaticResource AmountText}" />
+                </Grid>
+            </mz:FormField>
+            <mz:FormField Label="{l:Loc Profile_Builder_FontScale}">
+                <Grid>
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="*" />
+                        <ColumnDefinition Width="Auto" />
+                    </Grid.ColumnDefinitions>
+                    <Slider x:Name="FontScaleSlider" Style="{StaticResource Amount}" Minimum="1" Maximum="1.5" ValueChanged="OnAmountChanged" />
+                    <TextBlock x:Name="FontScaleText" Style="{StaticResource AmountText}" />
+                </Grid>
+            </mz:FormField>
+            <mz:FormField Label="{l:Loc Profile_Builder_LineBoost}">
+                <Grid>
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="*" />
+                        <ColumnDefinition Width="Auto" />
+                    </Grid.ColumnDefinitions>
+                    <Slider x:Name="LineBoostSlider" Style="{StaticResource Amount}" Minimum="1" Maximum="1.3" TickFrequency="0.01"
+                            SmallChange="0.01" LargeChange="0.05" ValueChanged="OnAmountChanged" />
+                    <TextBlock x:Name="LineBoostText" Style="{StaticResource AmountText}" />
+                </Grid>
+            </mz:FormField>
+            <mz:FormField Label="{l:Loc Profile_Builder_Pictures}" Hint="{l:Loc Profile_Builder_PicturesHint}">
+                <Grid>
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="*" />
+                        <ColumnDefinition Width="Auto" />
+                    </Grid.ColumnDefinitions>
+                    <Slider x:Name="PicturesSlider" Style="{StaticResource Amount}" Minimum="0.3" Maximum="1" ValueChanged="OnAmountChanged" />
+                    <TextBlock x:Name="PicturesText" Style="{StaticResource AmountText}" />
+                </Grid>
+            </mz:FormField>
+        </mz:Form>
+
+        <!-- How a page would look -->
+        <DockPanel Grid.Column="1" Margin="24,0,0,0">
+            <TextBlock DockPanel.Dock="Top" Text="{l:Loc Profile_Builder_Preview}" FontWeight="SemiBold" Margin="0,0,0,8" />
+            <StackPanel DockPanel.Dock="Bottom" Margin="0,10,0,0">
+                <TextBlock x:Name="ContrastText" FontWeight="SemiBold" />
+                <TextBlock x:Name="ContrastHint" FontSize="12" TextWrapping="Wrap" Margin="0,2,0,0"
+                           Foreground="{DynamicResource MutedBrush}" />
+            </StackPanel>
+            <Border x:Name="PreviewPage" CornerRadius="8" BorderThickness="1" BorderBrush="{DynamicResource DividerBrush}"
+                    Padding="22,20" MinHeight="320" ClipToBounds="True">
+                <StackPanel>
+                    <TextBlock x:Name="PreviewHeading" Text="{l:Loc Profile_Sample_Heading}" FontWeight="SemiBold" TextWrapping="Wrap"
+                               Margin="0,0,0,10" />
+                    <TextBlock x:Name="PreviewBody" TextWrapping="Wrap" LineStackingStrategy="BlockLineHeight">
+                        <Run Text="{l:Loc Profile_Sample_Text}" />
+                        <Run x:Name="PreviewLink" Text="{l:Loc Profile_Sample_Link}" TextDecorations="Underline" />
+                    </TextBlock>
+                    <Image x:Name="PreviewPicture" Source="Assets/OmniRead.png" Width="64" Height="64" HorizontalAlignment="Left"
+                           Margin="0,14,0,0" RenderOptions.BitmapScalingMode="HighQuality" />
+                </StackPanel>
+            </Border>
+        </DockPanel>
+
+        <DockPanel Grid.Row="1" Grid.ColumnSpan="2" Margin="0,20,0,0">
+            <TextBlock DockPanel.Dock="Left" Text="{l:Loc Profile_Builder_Hint}" FontSize="12" TextWrapping="Wrap" MaxWidth="460"
+                       VerticalAlignment="Center" Foreground="{DynamicResource MutedBrush}" />
+            <StackPanel Orientation="Horizontal" HorizontalAlignment="Right">
+                <Button Content="{l:Loc Profile_Builder_Use}" Style="{StaticResource Muzzle.Button.Primary}" IsDefault="True" MinWidth="88"
+                        Click="OnAcceptClick" />
+                <Button Content="{l:Loc Dialog_Cancel}" IsCancel="True" MinWidth="88" Margin="8,0,0,0" />
+            </StackPanel>
+        </DockPanel>
+    </Grid>
+</mz:MuzzleWindow>

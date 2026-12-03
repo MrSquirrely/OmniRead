@@ -348,4 +348,33 @@ Continue?</value></data>
   <data name="Settings_DescriptionPrompt" xml:space="preserve"><value>Its description appears here.</value></data>
   <data name="Piper_UninstallAll" xml:space="preserve"><value>Remove Piper and the voices</value></data>
   <data name="Piper_UninstallKeep" xml:space="preserve"><value>Keep the voices</value></data>
+  <data name="Library_ShelfCollapse" xml:space="preserve"><value>Collapse this shelf</value></data>
+  <data name="Library_ShelfExpand" xml:space="preserve"><value>Expand this shelf</value></data>
+  <data name="Library_CollapseAll" xml:space="preserve"><value>Collapse all shelves</value></data>
+  <data name="Library_ExpandAll" xml:space="preserve"><value>Expand all shelves</value></data>
+  <data name="Settings_CustomProfile" xml:space="preserve"><value>Custom eye profile…</value></data>
+  <data name="Profile_Custom_Name" xml:space="preserve"><value>Custom</value></data>
+  <data name="Profile_Custom_Description" xml:space="preserve"><value>Your own colours and adjustments. Change them with “Custom eye profile…” under the settings.</value></data>
+  <data name="Profile_Builder_Title" xml:space="preserve"><value>Custom eye comfort profile</value></data>
+  <data name="Profile_Builder_StartFrom" xml:space="preserve"><value>Start from</value></data>
+  <data name="Profile_Builder_StartFromHint" xml:space="preserve"><value>Copies one of the built-in profiles for you to adjust.</value></data>
+  <data name="Profile_Builder_Page" xml:space="preserve"><value>Page colour</value></data>
+  <data name="Profile_Builder_Text" xml:space="preserve"><value>Text colour</value></data>
+  <data name="Profile_Builder_Accent" xml:space="preserve"><value>Accent colour</value></data>
+  <data name="Profile_Builder_AccentHint" xml:space="preserve"><value>Links, highlights and buttons.</value></data>
+  <data name="Profile_Builder_FontScale" xml:space="preserve"><value>Text size</value></data>
+  <data name="Profile_Builder_LineBoost" xml:space="preserve"><value>Line spacing</value></data>
+  <data name="Profile_Builder_Pictures" xml:space="preserve"><value>Picture brightness</value></data>
+  <data name="Profile_Builder_PicturesHint" xml:space="preserve"><value>Lower it so bright pictures do not glare on a dark page.</value></data>
+  <data name="Profile_Builder_Preview" xml:space="preserve"><value>Preview</value></data>
+  <data name="Profile_Builder_Contrast" xml:space="preserve"><value>Contrast {0:0.0} : 1</value></data>
+  <data name="Profile_Builder_ContrastLow" xml:space="preserve"><value>Low contrast: the text may be tiring to make out. Try a text colour further from the page colour.</value></data>
+  <data name="Profile_Builder_ContrastFair" xml:space="preserve"><value>Gentle contrast: readable, and soft for light-sensitive eyes.</value></data>
+  <data name="Profile_Builder_ContrastGood" xml:space="preserve"><value>Comfortable contrast for long reading.</value></data>
+  <data name="Profile_Builder_ContrastHarsh" xml:space="preserve"><value>Very strong contrast: sharpest for low vision, though it can glare over a long session.</value></data>
+  <data name="Profile_Builder_Use" xml:space="preserve"><value>Save and use</value></data>
+  <data name="Profile_Builder_Hint" xml:space="preserve"><value>Saving turns on eye comfort mode with this profile. Blue light reduction and dimming can still be adjusted in the settings afterwards.</value></data>
+  <data name="Profile_Sample_Heading" xml:space="preserve"><value>A sample page</value></data>
+  <data name="Profile_Sample_Text" xml:space="preserve"><value>The lamp had burned low by the time she reached the last chapter, and the house had gone quiet around her. She turned the page anyway, promising herself it would be the final one.</value></data>
+  <data name="Profile_Sample_Link" xml:space="preserve"><value>A link looks like this.</value></data>
 </root>

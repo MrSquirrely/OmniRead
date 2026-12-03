@@ -39,6 +39,12 @@
             <Setter Property="Focusable" Value="False" />
         </Style>
 
+        <!-- A shelf of the library. Its Tag says whether the reader has folded it away. -->
+        <local:ShelfFoldConverter x:Key="ShelfFolded" />
+        <Style x:Key="ShelfGroup" TargetType="GroupItem" BasedOn="{StaticResource HeadedGroup}">
+            <Setter Property="Tag" Value="{Binding Name.Key, Converter={StaticResource ShelfFolded}}" />
+        </Style>
+
         <Style x:Key="SectionTitle" TargetType="TextBlock">
             <Setter Property="FontSize" Value="15" />
             <Setter Property="FontWeight" Value="SemiBold" />
@@ -265,15 +271,32 @@
                                  AllowDrop="True" DragOver="OnShelfDragOver" DragLeave="OnShelfDragLeave" Drop="OnShelfDrop">
                             <!-- One shelf per folder of books, labelled with the library folder's name and the subfolders under it. -->
                             <ListBox.GroupStyle>
-                                <GroupStyle ContainerStyle="{StaticResource HeadedGroup}">
+                                <GroupStyle ContainerStyle="{StaticResource ShelfGroup}">
                                     <GroupStyle.HeaderTemplate>
                                         <DataTemplate>
                                             <!-- Shelves the reader made carry a tag, and a right-click menu to rename or delete them.
-                                                 Any shelf can be dragged by its heading to another place among the shelves. -->
-                                            <StackPanel Orientation="Horizontal" Margin="8,14,8,2" Background="Transparent"
+                                                 Any shelf can be dragged by its heading to another place among the shelves, and
+                                                 folded away with the arrow in front of its name. -->
+                                            <StackPanel Orientation="Horizontal" Margin="4,14,8,2" Background="Transparent"
                                                         Cursor="SizeAll" ToolTip="{l:Loc Library_ShelfDragTip}"
                                                         MouseLeftButtonDown="OnShelfMouseDown" MouseMove="OnShelfMouseMove"
                                                         MouseRightButtonUp="OnShelfRightClick">
+                                                <mz:IconButton Width="26" Height="26" Margin="0,0,4,0" IconSize="14" Cursor="Hand"
+                                                               VerticalAlignment="Center" Click="OnShelfFoldClick">
+                                                    <mz:IconButton.Style>
+                                                        <Style TargetType="mz:IconButton" BasedOn="{StaticResource ToolButton}">
+                                                            <Setter Property="Kind" Value="ChevronDown" />
+                                                            <Setter Property="ToolTip" Value="{l:Loc Library_ShelfCollapse}" />
+                                                            <Style.Triggers>
+                                                                <DataTrigger Binding="{Binding Tag, RelativeSource={RelativeSource AncestorType=GroupItem}}"
+                                                                             Value="{StaticResource True}">
+                                                                    <Setter Property="Kind" Value="ChevronRight" />
+                                                                    <Setter Property="ToolTip" Value="{l:Loc Library_ShelfExpand}" />
+                                                                </DataTrigger>
+                                                            </Style.Triggers>
+                                                        </Style>
+                                                    </mz:IconButton.Style>
+                                                </mz:IconButton>
                                                 <mz:MuzzleIcon Kind="Tag" IconSize="16" Margin="0,0,8,0" VerticalAlignment="Center" Foreground="{DynamicResource AccentBrush}"
                                                                Visibility="{Binding Name.IsCollection, Converter={StaticResource Visible}}" />
                                                 <TextBlock Text="{Binding Name.Name}" FontSize="16" FontWeight="SemiBold" Foreground="{DynamicResource TextBrush}" />
@@ -328,7 +351,7 @@
                                                 <TextBlock Text="{Binding Format}" Foreground="White" FontSize="10" />
                                             </Border>
                                         </Grid>
-                                        <ProgressBar Style="{StaticResource Muzzle.ProgressBar.Thin}" Height="3" Maximum="1" Value="{Binding Progress, Mode=OneWay}" Margin="0,6,0,0"
+                                        <ProgressBar Style="{StaticResource ThinProgress}" Maximum="1" Value="{Binding Progress, Mode=OneWay}" Margin="0,6,0,0"
                                                      Foreground="{DynamicResource AccentBrush}" />
                                         <TextBlock Text="{Binding Title}" FontWeight="SemiBold" TextTrimming="CharacterEllipsis"
                                                    Margin="0,6,0,0" />
@@ -386,6 +409,7 @@
                         </WrapPanel.Resources>
                         <Button Content="{l:Loc Settings_OpenFontsFolder}" Click="OnOpenFontsFolderClick" />
                         <Button Content="{l:Loc Settings_ReloadFonts}" Click="OnReloadFontsClick" />
+                        <Button Content="{l:Loc Settings_CustomProfile}" Click="OnCustomProfileClick" />
                         <Button Content="{l:Loc Settings_History}" Click="OnHistoryClick" />
                         <Button Content="{l:Loc Settings_PiperButton}" Click="OnPiperVoicesClick" />
                         <Button Content="{l:Loc Settings_Audiobook}" Click="OnAudiobookClick" />
@@ -413,7 +437,7 @@
                     ToolTip="{l:Loc Tip_PreviousChapter}" Click="OnPreviousChapterClick" IsEnabled="False" />
             <TextBlock x:Name="ChapterText" Grid.Column="1" Margin="8,0" VerticalAlignment="Center" FontSize="12"
                        TextTrimming="CharacterEllipsis" Foreground="{DynamicResource MutedBrush}" />
-            <ProgressBar x:Name="BookProgress" Style="{StaticResource Muzzle.ProgressBar.Thin}" Grid.Column="2" Height="3" Maximum="1" VerticalAlignment="Center"
+            <ProgressBar x:Name="BookProgress" Style="{StaticResource ThinProgress}" Grid.Column="2" Maximum="1" VerticalAlignment="Center"
                          Foreground="{DynamicResource AccentBrush}" />
             <StackPanel Grid.Column="3" Orientation="Horizontal" HorizontalAlignment="Right" Margin="8,0">
                 <!-- The page being read; typing a number and pressing Enter goes to that page. -->

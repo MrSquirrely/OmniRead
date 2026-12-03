@@ -40,8 +40,16 @@ public sealed record EyeProfile(
         new("High Contrast", "HighContrast", Hex("#000000"), Hex("#FFE94A"), Hex("#FFFFFF"), FontScale: 1.15, LineBoost: 1.12, ImageOpacity: 0.9)
     ];
 
-    public static EyeProfile Find(string id) {
-        return All.FirstOrDefault(profile => profile.Id == id) ?? All[0];
+    /// <summary>The name the settings file gives the profile the reader put together.</summary>
+    public const string CustomId = "Custom";
+
+    /// <summary>The profiles on offer: those that come with the app, then the reader's own.</summary>
+    public static IReadOnlyList<EyeProfile> Choices(CustomEyeProfile custom) {
+        return [.. All, custom.ToProfile()];
+    }
+
+    public static EyeProfile Find(string id, CustomEyeProfile custom) {
+        return (id == CustomId) ? custom.ToProfile() : (All.FirstOrDefault(profile => profile.Id == id) ?? All[0]);
     }
 
     private static Color Hex(string value) {
@@ -52,5 +60,84 @@ public sealed record EyeProfile(
         SolidColorBrush brush = new(color);
         brush.Freeze();
         return brush;
+    }
+}
+
+/// <summary>
+/// The eye-comfort profile the reader builds for themself, as the settings file keeps it: colours as "#RRGGBB"
+/// and the same adjustments the built-in profiles make.
+/// </summary>
+public sealed class CustomEyeProfile {
+    public const double MaxFontScale = 1.5;
+    public const double MaxLineBoost = 1.3;
+    public const double MinImageOpacity = 0.3;
+
+    public string Page { get; set; } = "#F4EFE6";
+
+    public string Text { get; set; } = "#33302B";
+
+    public string Accent { get; set; } = "#7A5C3A";
+
+    /// <summary>Blue-light reduction, 0 to 1.</summary>
+    public double Warmth { get; set; } = 0.2;
+
+    /// <summary>Brightness reduction, 0 to 1.</summary>
+    public double Dim { get; set; }
+
+    /// <summary>How much larger than usual the type is set; 1 leaves it alone.</summary>
+    public double FontScale { get; set; } = 1;
+
+    /// <summary>How much more open than usual the lines are; 1 leaves them alone.</summary>
+    public double LineBoost { get; set; } = 1;
+
+    /// <summary>How bright pictures are shown, down to <see cref="MinImageOpacity"/>; 1 leaves them alone.</summary>
+    public double ImageOpacity { get; set; } = 1;
+
+    /// <summary>The profile as the reader uses it. Values a hand-edited settings file got wrong fall back or are brought into range.</summary>
+    public EyeProfile ToProfile() {
+        CustomEyeProfile fallback = new();
+        return new EyeProfile(
+            EyeProfile.CustomId,
+            "Custom",
+            Parse(Page) ?? Parse(fallback.Page)!.Value,
+            Parse(Text) ?? Parse(fallback.Text)!.Value,
+            Parse(Accent) ?? Parse(fallback.Accent)!.Value,
+            Clamp(Warmth, 0, 1, fallback.Warmth),
+            Clamp(Dim, 0, 1, fallback.Dim),
+            Clamp(FontScale, 1, MaxFontScale, 1),
+            Clamp(LineBoost, 1, MaxLineBoost, 1),
+            Clamp(ImageOpacity, MinImageOpacity, 1, 1));
+    }
+
+    /// <summary>A custom profile that starts out as a copy of another profile.</summary>
+    public static CustomEyeProfile From(EyeProfile profile) {
+        return new CustomEyeProfile {
+            Page = Format(profile.Page),
+            Text = Format(profile.Text),
+            Accent = Format(profile.Accent),
+            Warmth = profile.Warmth,
+            Dim = profile.Dim,
+            FontScale = profile.FontScale,
+            LineBoost = profile.LineBoost,
+            ImageOpacity = profile.ImageOpacity
+        };
+    }
+
+    public static string Format(Color color) {
+        return $"#{color.R:X2}{color.G:X2}{color.B:X2}";
+    }
+
+    private static Color? Parse(string? value) {
+        try {
+            // A page is never see-through, whatever the file says.
+            return (ColorConverter.ConvertFromString(value ?? "") is Color color) ? Color.FromRgb(color.R, color.G, color.B) : null;
+        }
+        catch (Exception ex) when (ex is FormatException or ArgumentException or NotSupportedException or InvalidOperationException) {
+            return null;
+        }
+    }
+
+    private static double Clamp(double value, double low, double high, double fallback) {
+        return double.IsFinite(value) ? Math.Clamp(value, low, high) : fallback;
     }
 }

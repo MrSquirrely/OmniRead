@@ -258,6 +258,14 @@ public sealed class ReaderSettings : INotifyPropertyChanged {
     [Browsable(false)]
     public List<string> ShelfOrder { get; set; } = [];
 
+    /// <summary>Keys of the shelves the reader has folded away, which show their heading only.</summary>
+    [Browsable(false)]
+    public List<string> CollapsedShelves { get; set; } = [];
+
+    /// <summary>The eye-comfort profile the reader put together, offered after the ones that come with the app.</summary>
+    [Browsable(false)]
+    public CustomEyeProfile CustomProfile { get; set; } = new();
+
     /// <summary>Titles, authors and covers the reader has set by hand, keyed by the book's path.</summary>
     [Browsable(false)]
     public Dictionary<string, BookOverride> Overrides {
