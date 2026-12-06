@@ -1,3 +1,4 @@
+using System.Globalization;
 using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Data;
@@ -9,7 +10,7 @@ using OmniRead.Services;
 
 namespace OmniRead;
 
-/// <summary>Rearranging the shelves by dragging a shelf's heading to another place among them.</summary>
+/// <summary>Rearranging the shelves by dragging a shelf's heading to another place among them, and folding them away.</summary>
 public partial class MainWindow {
     private const string ShelfDragFormat = "OmniRead.Shelf";
     private const double ShelfScrollEdge = 48;
@@ -142,11 +143,58 @@ public partial class MainWindow {
         return null;
     }
 
+    // ---------------------------------------------------------------- folding
+
+    /// <summary>The arrow in front of a shelf's name folds the shelf away, or opens it again.</summary>
+    private void OnShelfFoldClick(object sender, RoutedEventArgs e) {
+        if (((FrameworkElement)sender).DataContext is CollectionViewGroup { Name: ShelfGroup shelf } group) {
+            FoldShelves([group], !_settings.CollapsedShelves.Contains(shelf.Key, StringComparer.OrdinalIgnoreCase));
+        }
+    }
+
+    /// <summary>Folds away or opens every shelf on show.</summary>
+    private void FoldAllShelves(bool folded) {
+        if (_libraryView?.Groups is not null) {
+            FoldShelves(_libraryView.Groups.OfType<CollectionViewGroup>(), folded);
+        }
+    }
+
+    private void FoldShelves(IEnumerable<CollectionViewGroup> groups, bool folded) {
+        foreach (CollectionViewGroup group in groups) {
+            if (group.Name is not ShelfGroup shelf) {
+                continue;
+            }
+            _settings.CollapsedShelves.RemoveAll(key => SameShelf(key, shelf.Key));
+            if (folded) {
+                _settings.CollapsedShelves.Add(shelf.Key);
+            }
+            // The shelf on screen follows at once; shelves drawn later ask the settings.
+            if (LibraryList.ItemContainerGenerator.ContainerFromItem(group) is GroupItem item) {
+                item.Tag = folded;
+            }
+        }
+        SettingsStore.Save(_settings);
+    }
+
     private void ClearShelfDropLine() {
         if (_shelfDropLine is not null) {
             AdornerLayer.GetAdornerLayer(_shelfDropLine.AdornedElement)?.Remove(_shelfDropLine);
             _shelfDropLine = null;
         }
+    }
+}
+
+/// <summary>Tells a shelf, from its key, whether the reader has folded it away.</summary>
+public sealed class ShelfFoldConverter : IValueConverter {
+    /// <summary>The keys of the folded shelves, as the settings keep them.</summary>
+    public IReadOnlyCollection<string> Folded { get; set; } = [];
+
+    public object Convert(object? value, Type targetType, object? parameter, CultureInfo culture) {
+        return (value is string key) && Folded.Contains(key, StringComparer.OrdinalIgnoreCase);
+    }
+
+    public object ConvertBack(object? value, Type targetType, object? parameter, CultureInfo culture) {
+        throw new NotSupportedException();
     }
 }
 

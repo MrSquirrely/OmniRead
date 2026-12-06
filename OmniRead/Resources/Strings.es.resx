@@ -343,4 +343,33 @@
   <data name="Settings_DescriptionPrompt" xml:space="preserve"><value>Su descripción aparece aquí.</value></data>
   <data name="Piper_UninstallAll" xml:space="preserve"><value>Quitar Piper y las voces</value></data>
   <data name="Piper_UninstallKeep" xml:space="preserve"><value>Conservar las voces</value></data>
+  <data name="Library_ShelfCollapse" xml:space="preserve"><value>Contraer este estante</value></data>
+  <data name="Library_ShelfExpand" xml:space="preserve"><value>Expandir este estante</value></data>
+  <data name="Library_CollapseAll" xml:space="preserve"><value>Contraer todos los estantes</value></data>
+  <data name="Library_ExpandAll" xml:space="preserve"><value>Expandir todos los estantes</value></data>
+  <data name="Settings_CustomProfile" xml:space="preserve"><value>Perfil visual personalizado…</value></data>
+  <data name="Profile_Custom_Name" xml:space="preserve"><value>Personalizado</value></data>
+  <data name="Profile_Custom_Description" xml:space="preserve"><value>Tus propios colores y ajustes. Cámbialos con «Perfil visual personalizado…», debajo de los ajustes.</value></data>
+  <data name="Profile_Builder_Title" xml:space="preserve"><value>Perfil de descanso visual personalizado</value></data>
+  <data name="Profile_Builder_StartFrom" xml:space="preserve"><value>Partir de</value></data>
+  <data name="Profile_Builder_StartFromHint" xml:space="preserve"><value>Copia uno de los perfiles incluidos para que lo ajustes.</value></data>
+  <data name="Profile_Builder_Page" xml:space="preserve"><value>Color de la página</value></data>
+  <data name="Profile_Builder_Text" xml:space="preserve"><value>Color del texto</value></data>
+  <data name="Profile_Builder_Accent" xml:space="preserve"><value>Color de acento</value></data>
+  <data name="Profile_Builder_AccentHint" xml:space="preserve"><value>Enlaces, resaltados y botones.</value></data>
+  <data name="Profile_Builder_FontScale" xml:space="preserve"><value>Tamaño del texto</value></data>
+  <data name="Profile_Builder_LineBoost" xml:space="preserve"><value>Interlineado</value></data>
+  <data name="Profile_Builder_Pictures" xml:space="preserve"><value>Brillo de las imágenes</value></data>
+  <data name="Profile_Builder_PicturesHint" xml:space="preserve"><value>Bájalo para que las imágenes claras no deslumbren en una página oscura.</value></data>
+  <data name="Profile_Builder_Preview" xml:space="preserve"><value>Vista previa</value></data>
+  <data name="Profile_Builder_Contrast" xml:space="preserve"><value>Contraste {0:0.0} : 1</value></data>
+  <data name="Profile_Builder_ContrastLow" xml:space="preserve"><value>Contraste bajo: el texto puede costar de leer. Prueba un color de texto más alejado del color de la página.</value></data>
+  <data name="Profile_Builder_ContrastFair" xml:space="preserve"><value>Contraste suave: legible y amable con los ojos sensibles a la luz.</value></data>
+  <data name="Profile_Builder_ContrastGood" xml:space="preserve"><value>Contraste cómodo para leer durante mucho tiempo.</value></data>
+  <data name="Profile_Builder_ContrastHarsh" xml:space="preserve"><value>Contraste muy fuerte: el más nítido para baja visión, aunque puede deslumbrar en sesiones largas.</value></data>
+  <data name="Profile_Builder_Use" xml:space="preserve"><value>Guardar y usar</value></data>
+  <data name="Profile_Builder_Hint" xml:space="preserve"><value>Al guardar se activa el modo de descanso visual con este perfil. La reducción de luz azul y la atenuación se pueden seguir ajustando después en los ajustes.</value></data>
+  <data name="Profile_Sample_Heading" xml:space="preserve"><value>Una página de muestra</value></data>
+  <data name="Profile_Sample_Text" xml:space="preserve"><value>La lámpara ya ardía baja cuando llegó al último capítulo, y la casa se había quedado en silencio a su alrededor. Pasó la página de todos modos, prometiéndose que sería la última.</value></data>
+  <data name="Profile_Sample_Link" xml:space="preserve"><value>Así se ve un enlace.</value></data>
 </root>

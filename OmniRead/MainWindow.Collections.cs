@@ -63,39 +63,56 @@ public partial class MainWindow {
         _ = LoadLibraryAsync();
     }
 
-    /// <summary>Right-clicking a collection's heading offers to rename or delete it. Folder shelves have no menu.</summary>
+    /// <summary>
+    /// Right-clicking a shelf's heading offers to fold away or open all the shelves, and for a collection also to
+    /// rename or delete it.
+    /// </summary>
     private void OnShelfRightClick(object sender, MouseButtonEventArgs e) {
-        if (((FrameworkElement)sender).DataContext is not CollectionViewGroup { Name: ShelfGroup { IsCollection: true } shelf }
-            || (_settings.Collections.Find(candidate => candidate.Name == shelf.Name) is not BookCollection collection)) {
+        if (((FrameworkElement)sender).DataContext is not CollectionViewGroup { Name: ShelfGroup shelf }) {
             return;
         }
         e.Handled = true;
         ContextMenu menu = new() { PlacementTarget = (UIElement)sender, Placement = PlacementMode.MousePoint };
-        MenuItem rename = new() { Header = Localizer.Get("Collection_Rename") };
-        rename.Click += (_, _) => {
-            if (AskCollectionName(collection.Name) is string name) {
-                // The shelf keeps the place it was dragged to under its new name.
-                int place = _settings.ShelfOrder.FindIndex(key => SameShelf(key, Library.CollectionKey(collection.Name)));
-                if (place >= 0) {
-                    _settings.ShelfOrder[place] = Library.CollectionKey(name);
+        if (shelf.IsCollection && (_settings.Collections.Find(candidate => candidate.Name == shelf.Name) is BookCollection collection)) {
+            MenuItem rename = new() { Header = Localizer.Get("Collection_Rename") };
+            rename.Click += (_, _) => {
+                if (AskCollectionName(collection.Name) is string name) {
+                    // The shelf keeps the place it was dragged to, and stays folded or open, under its new name.
+                    RenameShelfKey(_settings.ShelfOrder, Library.CollectionKey(collection.Name), Library.CollectionKey(name));
+                    RenameShelfKey(_settings.CollapsedShelves, Library.CollectionKey(collection.Name), Library.CollectionKey(name));
+                    collection.Name = name;
+                    CollectionsChanged();
                 }
-                collection.Name = name;
-                CollectionsChanged();
-            }
-        };
-        MenuItem delete = new() { Header = Localizer.Get("Collection_Delete") };
-        delete.Click += (_, _) => {
-            // Only the shelf goes; the books stay in their folders.
-            if (MessageBox.Show(this, Localizer.Format("Collection_DeleteQuestion", collection.Name), "OmniRead",
-                MessageBoxButton.OKCancel, MessageBoxImage.Question) == MessageBoxResult.OK) {
-                _settings.Collections.Remove(collection);
-                _settings.ShelfOrder.RemoveAll(key => SameShelf(key, Library.CollectionKey(collection.Name)));
-                CollectionsChanged();
-            }
-        };
-        menu.Items.Add(rename);
-        menu.Items.Add(delete);
+            };
+            MenuItem delete = new() { Header = Localizer.Get("Collection_Delete") };
+            delete.Click += (_, _) => {
+                // Only the shelf goes; the books stay in their folders.
+                if (MessageBox.Show(this, Localizer.Format("Collection_DeleteQuestion", collection.Name), "OmniRead",
+                    MessageBoxButton.OKCancel, MessageBoxImage.Question) == MessageBoxResult.OK) {
+                    _settings.Collections.Remove(collection);
+                    _settings.ShelfOrder.RemoveAll(key => SameShelf(key, Library.CollectionKey(collection.Name)));
+                    _settings.CollapsedShelves.RemoveAll(key => SameShelf(key, Library.CollectionKey(collection.Name)));
+                    CollectionsChanged();
+                }
+            };
+            menu.Items.Add(rename);
+            menu.Items.Add(delete);
+            menu.Items.Add(new Separator());
+        }
+        MenuItem collapse = new() { Header = Localizer.Get("Library_CollapseAll") };
+        collapse.Click += (_, _) => FoldAllShelves(true);
+        MenuItem expand = new() { Header = Localizer.Get("Library_ExpandAll") };
+        expand.Click += (_, _) => FoldAllShelves(false);
+        menu.Items.Add(collapse);
+        menu.Items.Add(expand);
         menu.IsOpen = true;
+    }
+
+    private static void RenameShelfKey(List<string> keys, string from, string to) {
+        int place = keys.FindIndex(key => SameShelf(key, from));
+        if (place >= 0) {
+            keys[place] = to;
+        }
     }
 
     /// <summary>Opens the dialog for correcting a book's title, author and cover.</summary>

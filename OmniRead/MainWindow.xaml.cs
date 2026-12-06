@@ -46,6 +46,7 @@ public partial class MainWindow : MuzzleWindow {
         ThemeManager.Apply(_settings);
         InitializeComponent();
         DataContext = _settings;
+        ((ShelfFoldConverter)FindResource("ShelfFolded")).Folded = _settings.CollapsedShelves;
         InitializePages();
         Width = Math.Max(MinWidth, _settings.WindowWidth);
         Height = Math.Max(MinHeight, _settings.WindowHeight);
@@ -426,7 +427,7 @@ public partial class MainWindow : MuzzleWindow {
         switch (e.PropertyName) {
             case nameof(ReaderSettings.EyeProfile):
                 // Picking a profile resets the two sliders to that profile's recommended values.
-                EyeProfile profile = EyeProfile.Find(_settings.EyeProfile);
+                EyeProfile profile = EyeProfile.Find(_settings.EyeProfile, _settings.CustomProfile);
                 _suppressEvents = true;
                 _settings.Warmth = profile.Warmth;
                 _settings.Dim = profile.Dim;
@@ -506,6 +507,26 @@ public partial class MainWindow : MuzzleWindow {
     private void OnReloadFontsClick(object sender, RoutedEventArgs e) {
         LoadFonts();
         ScheduleRebuild();
+    }
+
+    /// <summary>Opens the builder for the reader's own eye-comfort profile, and puts the result to use.</summary>
+    private void OnCustomProfileClick(object sender, RoutedEventArgs e) {
+        FontFamily family = _font?.Family ?? FontFamily;
+        EyeProfileWindow dialog = new(_settings.CustomProfile, family, _settings.FontSize, _settings.LineSpacing) { Owner = this };
+        if ((dialog.ShowDialog() != true) || (dialog.Result is not CustomEyeProfile built)) {
+            return;
+        }
+        _settings.CustomProfile = built;
+        _settings.EyeProfile = EyeProfile.CustomId;
+        _settings.Warmth = built.Warmth;
+        _settings.Dim = built.Dim;
+        _settings.EyeComfort = true;
+        // The profile may have been in use already, in which case nothing above counted as a change.
+        ApplyTheme();
+        ScheduleRebuild();
+        ScheduleSave();
+        // The profile list shows the new swatch.
+        RefreshSettingsGrid();
     }
 
     // ---------------------------------------------------------------- eye breaks

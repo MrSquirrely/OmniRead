@@ -15,6 +15,9 @@ public sealed record FontChoice(string Name, FontFamily Family, FontOrigin Origi
     });
 }
 
+/// <summary>A line of the font list that names where the fonts under it come from. It cannot be chosen.</summary>
+public sealed record FontHeading(string Title);
+
 /// <summary>One font file of a family, with the weight and style it provides.</summary>
 public sealed record FontFace(string File, int Weight, bool Italic);
 
@@ -42,6 +45,19 @@ public static class FontLibrary {
             .Select(static family => new FontChoice(DisplayName(family), family, FontOrigin.System))
             .OrderBy(static font => font.Name, StringComparer.CurrentCultureIgnoreCase));
         return fonts;
+    }
+
+    /// <summary>
+    /// The fonts as a list shows them: those shipped with the app, those from the user's folder and those installed
+    /// in Windows, each part under a heading that says which it is.
+    /// </summary>
+    public static List<object> WithHeadings(IEnumerable<FontChoice> fonts) {
+        List<object> rows = [];
+        foreach (IGrouping<FontOrigin, FontChoice> part in fonts.GroupBy(static font => font.Origin).OrderBy(static part => part.Key)) {
+            rows.Add(new FontHeading(part.First().Group));
+            rows.AddRange(part);
+        }
+        return rows;
     }
 
     public static FontChoice Find(IReadOnlyList<FontChoice> fonts, string name, FontOrigin origin) {

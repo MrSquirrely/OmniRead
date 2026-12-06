@@ -52,7 +52,7 @@ public static class ThemeManager {
 
     private static Palette Compute(ReaderSettings settings) {
         if (settings.EyeComfort) {
-            EyeProfile profile = EyeProfile.Find(settings.EyeProfile);
+            EyeProfile profile = EyeProfile.Find(settings.EyeProfile, settings.CustomProfile);
             Color page = Filter(profile.Page, settings.Warmth, settings.Dim);
             return new Palette(
                 page,
@@ -85,7 +85,7 @@ public static class ThemeManager {
     }
 
     /// <summary>Removes blue (and a little green) for warmth, then scales everything down for dimming.</summary>
-    private static Color Filter(Color color, double warmth, double dim) {
+    public static Color Filter(Color color, double warmth, double dim) {
         double brightness = 1 - (0.6 * dim);
         return Color.FromRgb(
             (byte)(color.R * brightness),
@@ -98,6 +98,24 @@ public static class ThemeManager {
             (byte)(from.R + ((to.R - from.R) * amount)),
             (byte)(from.G + ((to.G - from.G) * amount)),
             (byte)(from.B + ((to.B - from.B) * amount)));
+    }
+
+    /// <summary>
+    /// How strongly two colours stand apart, from 1 (the same) to 21 (black on white), as the accessibility
+    /// guidelines for the web measure it. Body text wants 4.5 or more.
+    /// </summary>
+    public static double Contrast(Color first, Color second) {
+        double a = RelativeLuminance(first);
+        double b = RelativeLuminance(second);
+        return (Math.Max(a, b) + 0.05) / (Math.Min(a, b) + 0.05);
+    }
+
+    private static double RelativeLuminance(Color color) {
+        static double Linear(byte channel) {
+            double value = channel / 255d;
+            return (value <= 0.04045) ? (value / 12.92) : Math.Pow((value + 0.055) / 1.055, 2.4);
+        }
+        return (0.2126 * Linear(color.R)) + (0.7152 * Linear(color.G)) + (0.0722 * Linear(color.B));
     }
 
     private static double Luminance(Color color) {
