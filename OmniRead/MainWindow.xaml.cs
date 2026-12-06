@@ -23,7 +23,6 @@ using MessageBox = Muzzle.Theme.Controls.MessageBox;
 namespace OmniRead;
 
 public partial class MainWindow : MuzzleWindow {
-    private const int MaxRecentBooks = 12;
     private const int BreakSeconds = 20;
 
     private readonly ReaderSettings _settings;
@@ -151,7 +150,8 @@ public partial class MainWindow : MuzzleWindow {
         }
         recent.Title = shownTitle;
         recent.LastOpened = DateTime.Now;
-        _settings.Recent = [.. _settings.Recent.OrderByDescending(static entry => entry.LastOpened).Take(MaxRecentBooks)];
+        // The whole history is kept, so no book loses its place; only the "recently read" shelf is cut short.
+        _settings.Recent = [.. _settings.Recent.OrderByDescending(static entry => entry.LastOpened)];
 
         ShowChapter(chapter, fraction, null, true);
         ScheduleSave();
