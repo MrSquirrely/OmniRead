@@ -93,6 +93,8 @@ public sealed class LibraryItem {
 /// settings (with covers as small JPEG files), so only new or changed books are opened on later scans.
 /// </summary>
 public static class Library {
+    public const int MaxRecentShelf = 12;
+
     private const int MaxBooks = 3000;
     private const int CoverWidth = 200;
 
@@ -123,11 +125,26 @@ public static class Library {
         }
     }
 
+    /// <summary>The picture file shown as a book's cover (the custom one first), or null when there is none yet.</summary>
+    public static string? CoverFile(string bookPath, string? customCover) {
+        string? custom = string.IsNullOrEmpty(customCover) ? null : System.IO.Path.Combine(CustomCoverFolder, System.IO.Path.GetFileName(customCover));
+        string cached = System.IO.Path.Combine(CoverFolder, Hash(bookPath) + ".jpg");
+        return File.Exists(custom) ? custom : File.Exists(cached) ? cached : null;
+    }
+
     public static ImageSource? LoadCustomCover(string? name) {
         return string.IsNullOrEmpty(name) ? null : LoadImage(System.IO.Path.Combine(CustomCoverFolder, System.IO.Path.GetFileName(name)));
     }
 
     private static string CachePath => System.IO.Path.Combine(SettingsStore.DataFolder, "library.json");
+
+    /// <summary>
+    /// The books for the "recently read" shelf: the last <see cref="MaxRecentShelf"/> opened, newest first.
+    /// The reading history itself is never cut, so every book keeps its place.
+    /// </summary>
+    public static IReadOnlyList<RecentBook> LatestRead(IEnumerable<RecentBook> history) {
+        return [.. history.OrderByDescending(static book => book.LastOpened).Take(MaxRecentShelf)];
+    }
 
     /// <summary>
     /// Lists the books in each of <paramref name="folders"/>, with one shelf for the folder and one for each
@@ -185,7 +202,7 @@ public static class Library {
         }
         else {
             string shelf = Localizer.Get("Library_Shelf_Recent");
-            found.AddRange(recent.Select(static book => book.Path).Where(File.Exists).Select(path => (path, "R|", shelf, 0, false)));
+            found.AddRange(LatestRead(recent.Where(static book => File.Exists(book.Path))).Select(book => (book.Path, "R|", shelf, 0, false)));
         }
 
         Dictionary<string, CacheEntry> cache = LoadCache();

@@ -64,6 +64,8 @@ Press `Ctrl+R` (or click the speaker icon) to have OmniRead read aloud from the 
 
 While reading aloud, four extra controls appear next to the speaker button: **Previous sentence** (`Ctrl+↑`, which stops at the start of the current chapter), **Pause / Resume** (`Ctrl+P`), **Next sentence** (`Ctrl+↓`), and a **Sleep timer** that stops playback after 15, 30, 45, or 60 minutes (after finishing the current sentence) or at the end of the chapter.
 
+While it reads, OmniRead also shows up in the Windows media panel (the volume flyout and the lock screen) with the chapter, book title, author and cover, so the keyboard's media keys and headset buttons work even when another window has the focus: play/pause pauses and resumes, next and previous track skip a sentence, and stop ends reading. The panel disappears again when reading stops.
+
 **Export as audiobook…** (a button at the bottom of **Reading settings**) renders either the current chapter or the entire book to audio files using your selected voice and speed, outputting one numbered file per chapter in reading order as M4A (AAC encoded via Windows) or uncompressed WAV. Exports run in the background so you can keep reading; closing the progress window cancels it while keeping any chapters already finished. Longer books take time, and if you use a Piper voice, the same engine powers both live read-aloud and audiobook export one sentence at a time.
 
 ## Focus mode
