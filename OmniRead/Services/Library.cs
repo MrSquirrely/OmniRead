@@ -125,6 +125,13 @@ public static class Library {
         }
     }
 
+    /// <summary>The picture file shown as a book's cover (the custom one first), or null when there is none yet.</summary>
+    public static string? CoverFile(string bookPath, string? customCover) {
+        string? custom = string.IsNullOrEmpty(customCover) ? null : System.IO.Path.Combine(CustomCoverFolder, System.IO.Path.GetFileName(customCover));
+        string cached = System.IO.Path.Combine(CoverFolder, Hash(bookPath) + ".jpg");
+        return File.Exists(custom) ? custom : File.Exists(cached) ? cached : null;
+    }
+
     public static ImageSource? LoadCustomCover(string? name) {
         return string.IsNullOrEmpty(name) ? null : LoadImage(System.IO.Path.Combine(CustomCoverFolder, System.IO.Path.GetFileName(name)));
     }

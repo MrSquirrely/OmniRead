@@ -4,6 +4,10 @@ using System.Windows.Controls;
 using System.Windows.Controls.Primitives;
 using System.Windows.Threading;
 
+using Windows.Media;
+using Windows.Storage;
+using Windows.Storage.Streams;
+
 using OmniRead.Localization;
 using OmniRead.Models;
 using OmniRead.Services;
@@ -29,6 +33,11 @@ public partial class MainWindow {
     private DateTime? _sleepAt;
     private bool _sleepAtChapterEnd;
     private bool _sleepDue;
+
+    private bool _mediaButtonsHooked;
+
+    /// <summary>The chapter the Windows media panel shows, or -1 when it has to be filled in again.</summary>
+    private int _mediaChapter = -1;
 
     [GeneratedRegex(@"\S.*?(?:[.!?…]+[""”’»)\]]*(?=\s|$)|\n|$)", RegexOptions.Singleline)]
     private static partial Regex Sentence();
@@ -76,6 +85,7 @@ public partial class MainWindow {
         _reading = true;
         ReadToggle.IsChecked = true;
         ReadControls.Visibility = Visibility.Visible;
+        ShowMediaControls();
         SetPaused(false);
         _ = ReadOnAsync();
     }
@@ -88,6 +98,7 @@ public partial class MainWindow {
         SetSleep(null, false);
         ReadToggle.IsChecked = false;
         ReadControls.Visibility = Visibility.Collapsed;
+        _narrator.MediaControls.IsEnabled = false;
         PostToReader(new Dictionary<string, object?> { ["t"] = "quiet" });
     }
 
@@ -125,6 +136,7 @@ public partial class MainWindow {
             _spokenBlock = _readBlock;
             _spokenStart = sentence.Index;
             ShowSpoken(_readBlock, sentence.Index, sentence.Length);
+            ShowMediaChapter();
             bool finished;
             try {
                 finished = await _narrator.SpeakAsync(sentence.Value, _settings.SpeechVoice, _settings.SpeechRate);
@@ -156,6 +168,9 @@ public partial class MainWindow {
         _narrator.Paused = paused;
         ReadPauseButton.Kind = paused ? Muzzle.Theme.Controls.MuzzleIconKind.Play : Muzzle.Theme.Controls.MuzzleIconKind.Pause;
         ReadPauseButton.ToolTip = Localizer.Get(paused ? "Read_Resume" : "Read_Pause");
+        _narrator.MediaControls.PlaybackStatus = !_reading ? MediaPlaybackStatus.Stopped
+            : paused ? MediaPlaybackStatus.Paused
+            : MediaPlaybackStatus.Playing;
     }
 
     private void TogglePause() {
@@ -264,6 +279,87 @@ public partial class MainWindow {
 
     private void OnReadNextClick(object sender, RoutedEventArgs e) {
         SkipSentence(1);
+    }
+
+    // ---------------------------------------------------------------- Windows media panel and media keys
+
+    /// <summary>
+    /// Puts the book in the Windows media panel while it is read aloud, so the keyboard's media keys, headset buttons and
+    /// the panel itself can pause it and skip sentences from anywhere, not only while OmniRead has the focus.
+    /// </summary>
+    private void ShowMediaControls() {
+        SystemMediaTransportControls controls = _narrator.MediaControls;
+        if (!_mediaButtonsHooked) {
+            _mediaButtonsHooked = true;
+            controls.ButtonPressed += OnMediaButtonPressed;
+        }
+        controls.IsPlayEnabled = true;
+        controls.IsPauseEnabled = true;
+        controls.IsStopEnabled = true;
+        controls.IsNextEnabled = true;
+        controls.IsPreviousEnabled = true;
+        controls.IsEnabled = true;
+        _mediaChapter = -1;
+        ShowMediaChapter();
+    }
+
+    /// <summary>Shows the chapter being read in the media panel: the chapter as the track, the book as the album.</summary>
+    private void ShowMediaChapter() {
+        if (!_reading || (_book is null) || (_mediaChapter == _chapterIndex)) {
+            return;
+        }
+        _mediaChapter = _chapterIndex;
+        SystemMediaTransportControlsDisplayUpdater display = _narrator.MediaControls.DisplayUpdater;
+        display.Type = MediaPlaybackType.Music;
+        string chapter = _book.Chapters[_chapterIndex].Title;
+        display.MusicProperties.Title = string.IsNullOrWhiteSpace(chapter) ? _shownTitle : chapter;
+        display.MusicProperties.AlbumTitle = _shownTitle;
+        display.MusicProperties.Artist = _shownAuthor ?? "";
+        display.MusicProperties.AlbumArtist = _shownAuthor ?? "";
+        display.Update();
+        _ = ShowMediaCoverAsync(_book);
+    }
+
+    /// <summary>Adds the cover the library shows for the book, once a scan or the reader has provided one.</summary>
+    private async Task ShowMediaCoverAsync(Book book) {
+        string? cover = Library.CoverFile(book.FilePath, _settings.Overrides.GetValueOrDefault(book.FilePath)?.Cover);
+        if (cover is null) {
+            return;
+        }
+        try {
+            StorageFile file = await StorageFile.GetFileFromPathAsync(cover);
+            if (!_reading || (_book != book)) {
+                return;
+            }
+            SystemMediaTransportControlsDisplayUpdater display = _narrator.MediaControls.DisplayUpdater;
+            display.Thumbnail = RandomAccessStreamReference.CreateFromFile(file);
+            display.Update();
+        }
+        catch (Exception ex) when (ex is not OutOfMemoryException) {
+            // The panel simply goes without a picture.
+        }
+    }
+
+    /// <summary>A media key or a button in the media panel; it arrives on a thread of its own.</summary>
+    private void OnMediaButtonPressed(SystemMediaTransportControls sender, SystemMediaTransportControlsButtonPressedEventArgs args) {
+        SystemMediaTransportControlsButton button = args.Button;
+        Dispatcher.InvokeAsync(() => {
+            switch (button) {
+                case SystemMediaTransportControlsButton.Play when _narrator.Paused:
+                case SystemMediaTransportControlsButton.Pause when !_narrator.Paused:
+                    TogglePause();
+                    break;
+                case SystemMediaTransportControlsButton.Next:
+                    SkipSentence(1);
+                    break;
+                case SystemMediaTransportControlsButton.Previous:
+                    SkipSentence(-1);
+                    break;
+                case SystemMediaTransportControlsButton.Stop:
+                    StopReading();
+                    break;
+            }
+        });
     }
 
     /// <summary>Tints the sentence being spoken and turns to the page it is on.</summary>

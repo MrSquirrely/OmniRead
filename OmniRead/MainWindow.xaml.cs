@@ -34,6 +34,10 @@ public partial class MainWindow : MuzzleWindow {
     private List<FontChoice> _fonts = [];
     private FontChoice? _font;
     private Book? _book;
+
+    /// <summary>The open book's title and author as the reader sees them, with corrections from the library applied.</summary>
+    private string _shownTitle = "";
+    private string? _shownAuthor;
     private int _chapterIndex;
     private ViewMode _activeMode;
     private bool _suppressEvents;
@@ -122,6 +126,8 @@ public partial class MainWindow : MuzzleWindow {
         BookOverride? custom = _settings.Overrides.GetValueOrDefault(book.FilePath);
         string shownTitle = string.IsNullOrWhiteSpace(custom?.Title) ? book.Title : custom.Title;
         string? shownAuthor = string.IsNullOrWhiteSpace(custom?.Author) ? book.Author : custom.Author;
+        _shownTitle = shownTitle;
+        _shownAuthor = shownAuthor;
         LoadAnnotations();
         MeasureBook();
         Title = string.IsNullOrEmpty(shownAuthor)

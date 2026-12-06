@@ -1,5 +1,6 @@
 using System.Runtime.InteropServices.WindowsRuntime;
 
+using Windows.Media;
 using Windows.Media.Core;
 using Windows.Media.Playback;
 using Windows.Media.SpeechSynthesis;
@@ -20,7 +21,15 @@ public sealed class Narrator : IDisposable {
         // Both events arrive on a media thread; completing the task hands control back to the caller's thread.
         _player.MediaEnded += (_, _) => _playing?.TrySetResult(true);
         _player.MediaFailed += (_, _) => _playing?.TrySetResult(true);
+        // Left to itself the player would answer the media keys sentence by sentence, behind the reader's back.
+        _player.CommandManager.IsEnabled = false;
     }
+
+    /// <summary>
+    /// The Windows media panel and media keys for this player. The reader drives them by hand: what they show and what
+    /// their buttons do is about the book being read, not the one sentence playing.
+    /// </summary>
+    public SystemMediaTransportControls MediaControls => _player.SystemMediaTransportControls;
 
     public static IReadOnlyList<NarratorVoice> Voices() {
         return [.. SpeechSynthesizer.AllVoices
