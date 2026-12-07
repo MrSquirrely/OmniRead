@@ -3,13 +3,18 @@
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
         xmlns:l="clr-namespace:OmniRead.Localization"
         xmlns:mz="http://schemas.muzzle.dev/wpf"
-        NonClientAreaBackground="{DynamicResource TitleBarBrush}" NonClientAreaForeground="{DynamicResource TextBrush}"
+        TitleBarMode="Connected" NonClientAreaBackground="{DynamicResource TitleBarBrush}" NonClientAreaForeground="{DynamicResource TextBrush}"
         Title="{l:Loc History_Title}" Icon="Assets/OmniRead.ico"
         Width="720" SizeToContent="Height" ResizeMode="NoResize"
         WindowStartupLocation="CenterOwner" ShowInTaskbar="False"
         Background="{DynamicResource PanelBrush}" Foreground="{DynamicResource TextBrush}"
         FontFamily="Segoe UI Variable Text, Segoe UI" FontSize="14">
-    <StackPanel Margin="20">
+    <!-- Below the floating title bar. -->
+    <mz:SafeArea>
+    <StackPanel Margin="20,12,20,20">
+        <TabControl Background="Transparent" BorderThickness="0" Padding="0,14,0,0">
+        <TabItem Header="{l:Loc History_Tab_Days}">
+        <StackPanel>
         <!-- Today, the streak and the totals -->
         <UniformGrid Columns="4" Margin="-4,0">
             <mz:StatTile x:Name="TodayTile" Margin="4,0" Label="{l:Loc History_Today}" Icon="Clock" />
@@ -31,6 +36,42 @@
             </StackPanel>
         </Border>
 
+        </StackPanel>
+        </TabItem>
+        <!-- One year at a time: what was finished, how long was read, and the books the time went on. -->
+        <TabItem Header="{l:Loc History_Tab_Year}">
+        <StackPanel>
+            <DockPanel>
+                <ComboBox x:Name="YearBox" DockPanel.Dock="Right" MinWidth="110" SelectionChanged="OnYearChanged" />
+                <TextBlock x:Name="YearHeading" FontSize="15" FontWeight="SemiBold" VerticalAlignment="Center" />
+            </DockPanel>
+            <UniformGrid Columns="3" Margin="-4,14,-4,0">
+                <mz:StatTile x:Name="YearBooksTile" Margin="4,0" Label="{l:Loc History_YearBooks}" Icon="Book" />
+                <mz:StatTile x:Name="YearTimeTile" Margin="4,0" Label="{l:Loc History_YearTime}" Icon="Clock" />
+                <mz:StatTile x:Name="YearStreakTile" Margin="4,0" Label="{l:Loc History_YearStreak}" Icon="Flame" />
+            </UniformGrid>
+            <TextBlock x:Name="BooksEmpty" Margin="0,18,0,0" TextWrapping="Wrap" Text="{l:Loc History_NoBooks}"
+                       Foreground="{DynamicResource MutedBrush}" />
+            <!-- The books read in the year, the one most time was spent on first. -->
+            <ListBox x:Name="BookList" Height="236" Margin="-4,14,-4,0" Background="Transparent" BorderThickness="0"
+                     Foreground="{DynamicResource TextBrush}" HorizontalContentAlignment="Stretch"
+                     ScrollViewer.HorizontalScrollBarVisibility="Disabled" ScrollViewer.CanContentScroll="False">
+                <ListBox.ItemTemplate>
+                    <DataTemplate>
+                        <DockPanel Margin="0,3">
+                            <TextBlock DockPanel.Dock="Right" Text="{Binding Time}" Margin="12,0,0,0" VerticalAlignment="Center" FontWeight="SemiBold" />
+                            <StackPanel>
+                                <TextBlock Text="{Binding Title}" TextTrimming="CharacterEllipsis" />
+                                <TextBlock Text="{Binding Detail}" FontSize="12" Opacity="0.65" TextTrimming="CharacterEllipsis" />
+                            </StackPanel>
+                        </DockPanel>
+                    </DataTemplate>
+                </ListBox.ItemTemplate>
+            </ListBox>
+        </StackPanel>
+        </TabItem>
+        </TabControl>
+
         <TextBlock Text="{l:Loc Settings_GoalDaily}" Margin="0,18,0,0" />
         <Slider mz:SliderAssist.ShowValue="True" mz:SliderAssist.ValueFormat="{l:Loc Format_Minutes}" Minimum="0" Maximum="120" SmallChange="5" LargeChange="15" TickFrequency="5" IsSnapToTickEnabled="True"
                 Value="{Binding DailyGoalMinutes}" ValueChanged="OnGoalChanged" />
@@ -39,4 +80,5 @@
         <Button Content="{l:Loc Piper_Close}" IsCancel="True" IsDefault="True" HorizontalAlignment="Right" MinWidth="88"
                 Margin="0,16,0,0" />
     </StackPanel>
+    </mz:SafeArea>
 </mz:MuzzleWindow>

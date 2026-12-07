@@ -6,6 +6,8 @@ using System.Windows.Controls.Primitives;
 
 using Microsoft.Win32;
 
+using Muzzle.Theme.Controls;
+
 using OmniRead.Localization;
 using OmniRead.Models;
 using OmniRead.Services;
@@ -19,6 +21,7 @@ public partial class MainWindow {
     private const int SnippetLength = 140;
 
     private List<Annotation> _annotations = [];
+    private string _noteBefore = "";
 
     private void LoadAnnotations() {
         _annotations = (_book is null) ? [] : AnnotationStore.ForBook(_book.FilePath);
@@ -31,8 +34,14 @@ public partial class MainWindow {
                 annotation.Where = _book.Chapters[Math.Clamp(annotation.ChapterIndex, 0, _book.Chapters.Count - 1)].Title;
             }
         }
+        object? filter = (NotesFilter.SelectedItem as ComboBoxItem)?.Tag;
         _suppressEvents = true;
         NotesList.ItemsSource = _annotations
+            .Where(annotation => filter switch {
+                AnnotationKind kind => annotation.Kind == kind,
+                HighlightColor color => (annotation.Kind == AnnotationKind.Highlight) && (annotation.Color == color),
+                _ => true
+            })
             .OrderBy(static annotation => annotation.ChapterIndex)
             .ThenBy(static annotation => annotation.BlockIndex)
             .ThenBy(static annotation => annotation.Offset)
@@ -40,6 +49,68 @@ public partial class MainWindow {
         _suppressEvents = false;
         NotesEmpty.Visibility = (_annotations.Count == 0) ? Visibility.Visible : Visibility.Collapsed;
         NotesExportButton.IsEnabled = _annotations.Count > 0;
+    }
+
+    // ---------------------------------------------------------------- highlight colours
+
+    /// <summary>
+    /// Fills the bookmarks panel's colour swatches and its filter, and the colours of the page's right-click menu.
+    /// </summary>
+    private void InitializeHighlightColors() {
+        MenuItem menu = ((ContextMenu)FindResource("ReaderMenu")).Items.OfType<MenuItem>().First(static item => item.Uid == "HighlightMenu");
+        NotesFilter.Items.Add(new ComboBoxItem { Content = Localizer.Get("Notes_Filter_All") });
+        NotesFilter.Items.Add(new ComboBoxItem { Content = Localizer.Get("Notes_Filter_Bookmarks"), Tag = AnnotationKind.Bookmark });
+        foreach (HighlightColor color in HighlightColors.All) {
+            string name = HighlightColors.Name(color);
+            RadioButton swatch = new() {
+                Style = (Style)FindResource("Swatch"),
+                Background = HighlightColors.Swatch(color),
+                ToolTip = name,
+                Tag = color,
+                IsChecked = color == _settings.HighlightColor
+            };
+            System.Windows.Automation.AutomationProperties.SetName(swatch, name);
+            swatch.Checked += OnSwatchChecked;
+            HighlightSwatches.Children.Add(swatch);
+
+            MenuItem item = new() { Header = name, Tag = color };
+            item.Click += OnHighlightColorClick;
+            menu.Items.Add(item);
+
+            NotesFilter.Items.Add(new ComboBoxItem { Content = Localizer.Format("Notes_Filter_Color", name), Tag = color });
+        }
+        _suppressEvents = true;
+        NotesFilter.SelectedIndex = 0;
+        _suppressEvents = false;
+    }
+
+    /// <summary>A swatch in the bookmarks panel: new highlights take its colour, and so does the selection, if there is one.</summary>
+    private void OnSwatchChecked(object sender, RoutedEventArgs e) {
+        if (((FrameworkElement)sender).Tag is HighlightColor color) {
+            _settings.HighlightColor = color;
+            ScheduleSave();
+            HighlightSelection();
+        }
+    }
+
+    private void OnHighlightColorClick(object sender, RoutedEventArgs e) {
+        if (((FrameworkElement)sender).Tag is not HighlightColor color) {
+            return;
+        }
+        // The swatch highlights the selection as it becomes the chosen one; chosen already, it would not.
+        RadioButton swatch = HighlightSwatches.Children.OfType<RadioButton>().First(button => button.Tag is HighlightColor own && (own == color));
+        if (swatch.IsChecked == true) {
+            HighlightSelection();
+        }
+        else {
+            swatch.IsChecked = true;
+        }
+    }
+
+    private void OnNotesFilterChanged(object sender, SelectionChangedEventArgs e) {
+        if (!_suppressEvents) {
+            RefreshAnnotations();
+        }
     }
 
     // ---------------------------------------------------------------- export
@@ -91,6 +162,12 @@ public partial class MainWindow {
                 text.AppendLine();
                 if (annotation.Kind == AnnotationKind.Highlight) {
                     string passage = PassageOf(book, annotation);
+                    // The colour is named above the passage, so a reader who sorts by colour finds it again.
+                    string colour = Localizer.Format("Notes_Export_Highlight", HighlightColors.Name(annotation.Color));
+                    text.AppendLine(markdown ? $"*{colour}*" : $"[{colour}]");
+                    if (markdown) {
+                        text.AppendLine();
+                    }
                     text.AppendLine(markdown
                         ? string.Join("\n", passage.Split('\n').Select(static line => $"> {line}"))
                         : $"“{passage}”");
@@ -161,6 +238,7 @@ public partial class MainWindow {
             Offset = selection.Start,
             EndBlockIndex = selection.EndBlock,
             EndOffset = selection.End,
+            Color = _settings.HighlightColor,
             Text = Shorten(selection.Text.ReplaceLineEndings(" ").Trim())
         });
         _selection = null;
@@ -181,7 +259,7 @@ public partial class MainWindow {
         _annotations.Add(annotation);
         AnnotationStore.Save();
         RefreshAnnotations();
-        if (NotesPanel.Visibility != Visibility.Visible) {
+        if (!NotesPanel.IsOpen) {
             ShowSidePanel(NotesPanel, true);
         }
     }
@@ -210,22 +288,33 @@ public partial class MainWindow {
         }
         _annotations.Remove(annotation);
         AnnotationStore.Save();
+        if ((_book is not null) && !string.IsNullOrWhiteSpace(_settings.SyncFolder)) {
+            // Otherwise the next sync would bring it back from the other PC.
+            FolderSync.NoteDeleted(_book.FilePath, annotation);
+        }
         RefreshAnnotations();
         if ((annotation.Kind == AnnotationKind.Highlight) && (annotation.ChapterIndex == _chapterIndex)) {
             ShowMarkedPassages();
         }
     }
 
+    private void OnNoteGotFocus(object sender, RoutedEventArgs e) {
+        _noteBefore = ((TextBox)sender).Text;
+    }
+
     private void OnNoteLostFocus(object sender, RoutedEventArgs e) {
+        if ((sender is TextBox { DataContext: Annotation annotation } box) && (box.Text != _noteBefore)) {
+            annotation.Modified = DateTime.Now;
+        }
         AnnotationStore.Save();
     }
 
     /// <summary>Contents, bookmarks and search share the left side, so showing one hides the others.</summary>
-    private void ShowSidePanel(FrameworkElement panel, bool show) {
-        (FrameworkElement Panel, ToggleButton Toggle)[] all = [(TocPanel, TocToggle), (NotesPanel, NotesToggle), (SearchPanel, SearchToggle)];
-        foreach ((FrameworkElement other, ToggleButton toggle) in all) {
+    private void ShowSidePanel(Drawer panel, bool show) {
+        (Drawer Panel, ToggleButton Toggle)[] all = [(TocPanel, TocToggle), (NotesPanel, NotesToggle), (SearchPanel, SearchToggle)];
+        foreach ((Drawer other, ToggleButton toggle) in all) {
             bool visible = show && ReferenceEquals(other, panel);
-            other.Visibility = visible ? Visibility.Visible : Visibility.Collapsed;
+            other.IsOpen = visible;
             toggle.IsChecked = visible;
         }
     }

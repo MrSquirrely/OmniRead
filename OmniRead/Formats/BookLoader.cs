@@ -8,7 +8,7 @@ namespace OmniRead.Formats;
 public static class BookLoader {
     private const int MaxBlocksPerChapter = 800;
 
-    private static readonly string[] BookExtensions = [".epub", ".fb2", ".fbz", ".pdf"];
+    private static readonly string[] BookExtensions = [".epub", ".fb2", ".fbz", ".pdf", .. ComicLoader.Extensions];
     private static readonly string[] DocumentExtensions = [".txt", ".text", ".md", ".markdown", ".html", ".htm", ".xhtml", ".docx", ".rtf"];
 
     public static string DialogFilter => BuildFilter();
@@ -36,6 +36,7 @@ public static class BookLoader {
                 ".html" or ".htm" or ".xhtml" => HtmlLoader.Load(path),
                 ".docx" => DocxLoader.Load(path),
                 ".rtf" => RtfLoader.Load(path),
+                _ when ComicLoader.IsComic(path) => ComicLoader.Load(path),
                 _ => TextLoader.Load(path, bookFormatting)
             });
         return await Task.Run(() => Assemble(path, content, bookFormatting));
@@ -96,6 +97,9 @@ public static class BookLoader {
             Anchors = anchors,
             BookLayout = bookLayout,
             FixedLayout = content.FixedLayout,
+            Comic = content.Comic,
+            // Empty chapters are dropped above, but a PDF has none: its pages keep their numbers.
+            PageTextSource = content.PageTextSource,
             CanBookFormat = !content.IsNativeBook
         };
     }
@@ -145,7 +149,7 @@ public static class BookLoader {
     private static string BuildFilter() {
         string all = string.Join(';', BookExtensions.Concat(DocumentExtensions).Select(static extension => $"*{extension}"));
         return $"{Localizer.Get("Filter_All")}|{all}"
-            + $"|{Localizer.Get("Filter_Epub")}|*.epub|FictionBook|*.fb2;*.fbz|{Localizer.Get("Filter_Pdf")}|*.pdf"
+            + $"|{Localizer.Get("Filter_Epub")}|*.epub|FictionBook|*.fb2;*.fbz|{Localizer.Get("Filter_Pdf")}|*.pdf|{Localizer.Get("Filter_Comics")}|{string.Join(';', ComicLoader.Extensions.Select(static extension => $"*{extension}"))}"
             + $"|Markdown|*.md;*.markdown|{Localizer.Get("Filter_Text")}|*.txt;*.text|{Localizer.Get("Filter_Web")}|*.html;*.htm;*.xhtml"
             + $"|{Localizer.Get("Filter_Word")}|*.docx|{Localizer.Get("Filter_Rtf")}|*.rtf|{Localizer.Get("Filter_AllFiles")}|*.*";
     }

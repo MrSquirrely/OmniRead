@@ -116,6 +116,7 @@ public partial class MainWindow {
         StopReading();
         SaveProgress();
         SettingsStore.Save(_settings);
+        SyncNow(false);
         _book = null;
         _shown = false;
         ClearPagination();

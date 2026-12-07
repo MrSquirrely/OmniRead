@@ -3,13 +3,15 @@
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
         xmlns:l="clr-namespace:OmniRead.Localization"
         xmlns:mz="http://schemas.muzzle.dev/wpf"
-        NonClientAreaBackground="{DynamicResource TitleBarBrush}" NonClientAreaForeground="{DynamicResource TextBrush}"
+        TitleBarMode="Connected" NonClientAreaBackground="{DynamicResource TitleBarBrush}" NonClientAreaForeground="{DynamicResource TextBrush}"
         Title="{l:Loc Piper_Title}" Icon="Assets/OmniRead.ico"
         Width="680" Height="760" MinWidth="480" MinHeight="420"
         WindowStartupLocation="CenterOwner" ShowInTaskbar="False"
         Background="{DynamicResource PanelBrush}" Foreground="{DynamicResource TextBrush}"
         FontFamily="Segoe UI Variable Text, Segoe UI" FontSize="14">
-    <Grid Margin="20">
+    <!-- Below the floating title bar. -->
+    <mz:SafeArea>
+    <Grid Margin="20,12,20,20">
         <Grid.RowDefinitions>
             <RowDefinition Height="Auto" />
             <RowDefinition Height="Auto" />
@@ -67,4 +69,5 @@
             <TextBlock x:Name="StatusText" TextWrapping="Wrap" VerticalAlignment="Center" Foreground="{DynamicResource MutedBrush}" />
         </DockPanel>
     </Grid>
+    </mz:SafeArea>
 </mz:MuzzleWindow>

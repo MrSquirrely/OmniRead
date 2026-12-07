@@ -17,7 +17,8 @@ internal static class PdfLoader {
     public static async Task<LoadedContent> LoadAsync(string path) {
         StorageFile file = await StorageFile.GetFileFromPathAsync(path);
         PdfDocument pdf = await PdfDocument.LoadFromFileAsync(file);
-        LoadedContent content = new() { IsNativeBook = true, FixedLayout = true };
+        PdfText text = new(path, pdf);
+        LoadedContent content = new() { IsNativeBook = true, FixedLayout = true, PageTextSource = text.ReadAsync };
         for (uint i = 0; i < pdf.PageCount; i++) {
             uint index = i;
             Chapter chapter = new(Localizer.Format("Pdf_Page", i + 1));

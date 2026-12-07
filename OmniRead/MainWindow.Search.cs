@@ -92,6 +92,10 @@ public partial class MainWindow {
             : (hits.Count == 0) ? Localizer.Get("Search_None")
             : (hits.Count >= MaxHits) ? Localizer.Format("Search_TooMany", MaxHits)
             : Localizer.Format("Search_Count", hits.Count);
+        if ((query.Length >= 2) && PageTextPending) {
+            // A PDF's pages are still being read; the search runs again when they all have been.
+            SearchStatus.Text += " " + Localizer.Get("Search_PagesLoading");
+        }
     }
 
     private void OnSearchSelectionChanged(object sender, SelectionChangedEventArgs e) {

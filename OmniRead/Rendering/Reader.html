@@ -12,6 +12,10 @@ body.scroll #view { overflow-y: auto; }
 body.paged #frame { position: absolute; overflow: clip; }
 #content { orphans: 2; widows: 2; overflow-wrap: break-word; cursor: text; }
 body.paged #content { height: 100%; column-fill: auto; }
+/* Two pages side by side: a faint line down the middle, like the fold of an open book. An empty first column
+   puts a chapter opener on the right-hand page. */
+#blank { display: none; }
+#content.open-right > #blank { display: block; height: 1px; break-after: column; }
 .edge { position: fixed; top: 0; bottom: 0; width: 44px; display: none; align-items: center; justify-content: center;
         cursor: pointer; opacity: 0; color: var(--muted); user-select: none;
         font: 18px "Segoe Fluent Icons", "Segoe MDL2 Assets"; }
@@ -20,7 +24,11 @@ body.paged .edge { display: flex; }
 #previous { left: 0; }
 #next { right: 0; }
 ::selection { background: color-mix(in srgb, var(--accent) 38%, transparent); }
-::highlight(marked) { background-color: var(--highlight); }
+::highlight(marked-0) { background-color: var(--mark-0); }
+::highlight(marked-1) { background-color: var(--mark-1); }
+::highlight(marked-2) { background-color: var(--mark-2); }
+::highlight(marked-3) { background-color: var(--mark-3); }
+::highlight(marked-4) { background-color: var(--mark-4); }
 ::highlight(found) { background-color: color-mix(in srgb, var(--accent) 45%, transparent); }
 ::highlight(spoken) { background-color: color-mix(in srgb, var(--accent) 30%, transparent); }
 /* Focus mode: everything but the paragraph being read is dimmed. */
@@ -168,7 +176,10 @@ body.focus #content > .lit { opacity: 1; }
         let block = element.closest('[data-b]');
         if (!block) {
             // Between two blocks: the selection ends where the next block begins.
-            const next = (node === content) ? content.children[offset] : null;
+            let next = (node === content) ? content.children[offset] : null;
+            if (next && next.id === 'blank') {
+                next = next.nextElementSibling;
+            }
             if (next) {
                 return { b: +next.dataset.b, o: 0 };
             }
@@ -205,6 +216,8 @@ body.focus #content > .lit { opacity: 1; }
         frame.style.cssText = '';
         content.style.columnWidth = '';
         content.style.columnGap = '';
+        content.style.columnRule = '';
+        content.classList.remove('open-right');
         if (shown.fixed) {
             // Pre-rendered pages: one picture filling the window.
             const inner = width - 24;
@@ -237,6 +250,8 @@ body.focus #content > .lit { opacity: 1; }
         const vertical = paged ? Math.round(Math.min(72, Math.max(24, height * 0.07))) : 40;
         root.setProperty('--img-max', Math.max(100, (height - 2 * vertical) * 0.92) + 'px');
         root.setProperty('--full-height', (height - 2 * vertical) + 'px');
+        content.style.columnRule = (paged && columns === 2) ? '1px solid var(--divider)' : '';
+        content.classList.toggle('open-right', paged && columns === 2 && !!shown.openRight);
         if (paged) {
             frame.style.cssText = `left:${horizontal}px;top:${vertical}px;width:${inner}px;height:${height - 2 * vertical}px`;
             content.style.columnWidth = column + 'px';
@@ -471,13 +486,53 @@ body.focus #content > .lit { opacity: 1; }
     }
 
     function setMarked(list) {
-        const ranges = (list || []).map(item => rangeOf(item[0], item[1], item[2], item[3])).filter(Boolean);
-        if (ranges.length) {
-            CSS.highlights.set('marked', new Highlight(...ranges));
+        // Each passage is start block, start offset, end block, end offset and the number of its colour.
+        const colours = [[], [], [], [], []];
+        for (const item of list || []) {
+            const range = rangeOf(item[0], item[1], item[2], item[3]);
+            if (range) {
+                (colours[item[4]] || colours[0]).push(range);
+            }
         }
-        else {
-            CSS.highlights.delete('marked');
+        colours.forEach((ranges, colour) => {
+            if (ranges.length) {
+                CSS.highlights.set('marked-' + colour, new Highlight(...ranges));
+            }
+            else {
+                CSS.highlights.delete('marked-' + colour);
+            }
+        });
+    }
+
+    // Stretches the unseen words over a page picture to the width they are printed at.
+    function fitText() {
+        for (const layer of content.querySelectorAll('.tl')) {
+            const width = layer.clientWidth;
+            const spans = Array.from(layer.children);
+            const natural = spans.map(span => span.offsetWidth);
+            spans.forEach((span, i) => {
+                const length = span.textContent.length;
+                // The space after a word is part of its element but not of its box on the page.
+                const own = natural[i] * (span.textContent.endsWith(' ') && length > 1 ? (length - 1) / length : 1);
+                if (width && own > 0) {
+                    span.style.transform = `scaleX(${(+span.dataset.w * width / own).toFixed(4)})`;
+                }
+            });
         }
+    }
+
+    // The words of a page picture have been read: they go over the picture that is already on screen.
+    function pageText(message) {
+        const block = blocks[message.b];
+        if (!shown || shown.id !== message.id || !block) {
+            return;
+        }
+        for (const old of block.querySelectorAll('.tl')) {
+            old.remove();
+        }
+        block.insertAdjacentHTML('beforeend', message.html);
+        fitText();
+        setMarked(message.marked);
     }
 
     // Tints a passage and makes sure it can be seen. Returns whether the passage exists.
@@ -519,7 +574,7 @@ body.focus #content > .lit { opacity: 1; }
         CSS.highlights.clear();
         getSelection().removeAllRanges();
         content.style.transform = 'none';
-        content.innerHTML = message.html;
+        content.innerHTML = '<div id="blank" data-x></div>' + message.html;
         blocks = [];
         for (const element of content.querySelectorAll('[data-b]')) {
             blocks[+element.dataset.b] = element;
@@ -528,6 +583,7 @@ body.focus #content > .lit { opacity: 1; }
         view.scrollTop = 0;
         setMarked(message.marked);
         relayout();
+        fitText();
         if (message.b >= 0) {
             setLit(message.b);
         }
@@ -758,8 +814,9 @@ body.focus #content > .lit { opacity: 1; }
         post({ t: 'menu' });
     });
 
-    document.getElementById('previous').addEventListener('click', () => go('previous'));
-    document.getElementById('next').addEventListener('click', () => go('next'));
+    // The strips at the sides turn the page. In a comic read from right to left the next page is on the left.
+    document.getElementById('previous').addEventListener('click', () => go((shown && shown.rtl) ? 'next' : 'previous'));
+    document.getElementById('next').addEventListener('click', () => go((shown && shown.rtl) ? 'previous' : 'next'));
 
     // A book dropped on the page is opened by the app.
     addEventListener('dragover', event => event.preventDefault());
@@ -784,6 +841,9 @@ body.focus #content > .lit { opacity: 1; }
                 break;
             case 'jumpToAnchor':
                 jump(message);
+                break;
+            case 'pagetext':
+                pageText(message);
                 break;
             case 'marked':
                 getSelection().removeAllRanges();

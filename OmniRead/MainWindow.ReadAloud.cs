@@ -75,7 +75,8 @@ public partial class MainWindow {
     }
 
     private void StartReading() {
-        if ((_book is null) || _book.FixedLayout || !_shown) {
+        // Pages that are pictures can be read aloud only when their words can be found (PDF).
+        if ((_book is null) || (_book.FixedLayout && (_book.PageTextSource is null)) || !_shown) {
             ReadToggle.IsChecked = false;
             return;
         }
@@ -117,6 +118,13 @@ public partial class MainWindow {
                 _readBlock = 0;
                 _readOffset = 0;
                 continue;
+            }
+            if ((blocks[_readBlock] is ImageBlock { Text: null }) && (_book.PageTextSource is not null)) {
+                // The words of this page may not have been read yet; the narrator waits for them.
+                await EnsurePageTextAsync(_book, _chapterIndex);
+                if (token != _readToken) {
+                    return;
+                }
             }
             if (TextOf(blocks[_readBlock]) is not string text) {
                 _readBlock++;

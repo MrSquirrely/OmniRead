@@ -66,6 +66,18 @@ public sealed record ParagraphBlock(
 public sealed record SceneBreakBlock : ContentBlock;
 
 /// <summary>An image whose encoded bytes are read on demand, so large books do not hold every picture in memory.</summary>
-public sealed record ImageBlock(Func<Task<byte[]?>> Load, bool FullPage = false) : ContentBlock;
+public sealed record ImageBlock(Func<Task<byte[]?>> Load, bool FullPage = false) : ContentBlock {
+    /// <summary>
+    /// The words on a page that is shown as a picture (a PDF page), once they have been read. They are laid
+    /// over the picture, unseen, so the page can be searched, selected from and read aloud.
+    /// </summary>
+    public PageText? Text { get; set; }
+}
+
+/// <summary>A word of a page picture: where it is in the page's text, and its box as shares of the page's width and height.</summary>
+public sealed record PageWord(int Start, int Length, double X, double Y, double Width, double Height);
+
+/// <summary>The text of a page picture, its words in reading order, and the page's width divided by its height.</summary>
+public sealed record PageText(string Text, IReadOnlyList<PageWord> Words, double Aspect);
 
 public sealed record TableBlock(IReadOnlyList<IReadOnlyList<IReadOnlyList<InlineRun>>> Rows, bool HasHeader) : ContentBlock;

@@ -377,4 +377,91 @@ Continue?</value></data>
   <data name="Profile_Sample_Heading" xml:space="preserve"><value>A sample page</value></data>
   <data name="Profile_Sample_Text" xml:space="preserve"><value>The lamp had burned low by the time she reached the last chapter, and the house had gone quiet around her. She turned the page anyway, promising herself it would be the final one.</value></data>
   <data name="Profile_Sample_Link" xml:space="preserve"><value>A link looks like this.</value></data>
+  <data name="Color_Yellow" xml:space="preserve"><value>Yellow</value></data>
+  <data name="Color_Green" xml:space="preserve"><value>Green</value></data>
+  <data name="Color_Blue" xml:space="preserve"><value>Blue</value></data>
+  <data name="Color_Pink" xml:space="preserve"><value>Pink</value></data>
+  <data name="Color_Purple" xml:space="preserve"><value>Purple</value></data>
+  <data name="Menu_HighlightIn" xml:space="preserve"><value>Highlight in</value></data>
+  <data name="Notes_ColorTip" xml:space="preserve"><value>Colour for new highlights. Choosing one highlights the selected text.</value></data>
+  <data name="Notes_FilterTip" xml:space="preserve"><value>Show only bookmarks, or highlights of one colour</value></data>
+  <data name="Notes_Filter_All" xml:space="preserve"><value>Everything</value></data>
+  <data name="Notes_Filter_Bookmarks" xml:space="preserve"><value>Bookmarks</value></data>
+  <data name="Notes_Filter_Color" xml:space="preserve"><value>{0} highlights</value></data>
+  <data name="Notes_Export_Highlight" xml:space="preserve"><value>{0} highlight</value></data>
+  <data name="Taskbar_PreviousPage" xml:space="preserve"><value>Previous page</value></data>
+  <data name="Taskbar_NextPage" xml:space="preserve"><value>Next page</value></data>
+  <data name="Taskbar_Recent" xml:space="preserve"><value>Recently read</value></data>
+  <data name="Settings_Vocabulary" xml:space="preserve"><value>Vocabulary…</value></data>
+  <data name="Vocabulary_Title" xml:space="preserve"><value>Vocabulary</value></data>
+  <data name="Vocabulary_Search" xml:space="preserve"><value>Search words, sentences and books</value></data>
+  <data name="Vocabulary_Empty" xml:space="preserve"><value>No words yet. Select a word while reading and press Ctrl+K to look it up; every word the dictionary knows is kept here with the sentence it came from.</value></data>
+  <data name="Vocabulary_Remove" xml:space="preserve"><value>Remove from the list</value></data>
+  <data name="Vocabulary_Export" xml:space="preserve"><value>Export…</value></data>
+  <data name="Vocabulary_ExportTip" xml:space="preserve"><value>Save the words shown as Anki flash cards or as a CSV file</value></data>
+  <data name="Vocabulary_ExportDialog" xml:space="preserve"><value>Export vocabulary</value></data>
+  <data name="Vocabulary_ExportFile" xml:space="preserve"><value>OmniRead vocabulary</value></data>
+  <data name="Vocabulary_Filter_Anki" xml:space="preserve"><value>Anki notes (text)</value></data>
+  <data name="Vocabulary_Filter_Csv" xml:space="preserve"><value>Comma-separated values</value></data>
+  <data name="Vocabulary_Count" xml:space="preserve"><value>{0} words</value></data>
+  <data name="Vocabulary_Column_Word" xml:space="preserve"><value>Word</value></data>
+  <data name="Vocabulary_Column_Definition" xml:space="preserve"><value>Definition</value></data>
+  <data name="Vocabulary_Column_Sentence" xml:space="preserve"><value>Sentence</value></data>
+  <data name="Vocabulary_Column_Book" xml:space="preserve"><value>Book</value></data>
+  <data name="Vocabulary_Column_Date" xml:space="preserve"><value>Date</value></data>
+  <data name="History_Tab_Days" xml:space="preserve"><value>Days</value></data>
+  <data name="History_Tab_Year" xml:space="preserve"><value>Year</value></data>
+  <data name="History_YearHeading" xml:space="preserve"><value>Your reading in {0}</value></data>
+  <data name="History_YearBooks" xml:space="preserve"><value>Books finished</value></data>
+  <data name="History_YearTime" xml:space="preserve"><value>Time read</value></data>
+  <data name="History_YearStreak" xml:space="preserve"><value>Longest streak</value></data>
+  <data name="History_NoBooks" xml:space="preserve"><value>No books on record for this year yet. Time is counted per book from now on.</value></data>
+  <data name="History_Started" xml:space="preserve"><value>Started {0:d MMM}</value></data>
+  <data name="History_Finished" xml:space="preserve"><value>Finished {0:d MMM}</value></data>
+  <data name="Settings_OpenersOnRight" xml:space="preserve"><value>Start chapters on the right-hand page</value></data>
+  <data name="Settings_OpenersOnRightHint" xml:space="preserve"><value>With two pages side by side, a new chapter begins on the right, as in a printed book, leaving the left-hand page empty when need be.</value></data>
+  <data name="Filter_Comics" xml:space="preserve"><value>Comics</value></data>
+  <data name="Settings_MangaOrder" xml:space="preserve"><value>Read comics right to left</value></data>
+  <data name="Settings_MangaOrderHint" xml:space="preserve"><value>For manga: in comic archives the left arrow key and the left edge of the page turn to the next page.</value></data>
+  <data name="Search_PagesLoading" xml:space="preserve"><value>Still reading the pages of this PDF…</value></data>
+  <data name="Recap_Title" xml:space="preserve"><value>Previously…</value></data>
+  <data name="Recap_LastRead" xml:space="preserve"><value>You last read this on {0}.</value></data>
+  <data name="Recap_Paragraphs" xml:space="preserve"><value>Where you left off</value></data>
+  <data name="Recap_Highlight" xml:space="preserve"><value>Your latest highlight</value></data>
+  <data name="Recap_Bookmark" xml:space="preserve"><value>Your latest bookmark</value></data>
+  <data name="Recap_Continue" xml:space="preserve"><value>Continue reading</value></data>
+  <data name="Settings_Recap" xml:space="preserve"><value>Recap after a break</value></data>
+  <data name="Settings_RecapHint" xml:space="preserve"><value>When a book is opened again after a week or more, first show the last paragraphs read and the latest highlight or bookmark.</value></data>
+  <data name="Names_Button" xml:space="preserve"><value>People and places</value></data>
+  <data name="Names_Title" xml:space="preserve"><value>People and places</value></data>
+  <data name="Names_Search" xml:space="preserve"><value>Find a name</value></data>
+  <data name="Names_Empty" xml:space="preserve"><value>No recurring names were found in what you have read so far.</value></data>
+  <data name="Names_Hint" xml:space="preserve"><value>Only the text up to where you are reading is used, so nothing ahead is given away.</value></data>
+  <data name="Names_First" xml:space="preserve"><value>First appears</value></data>
+  <data name="Names_Recent" xml:space="preserve"><value>Mentioned</value></data>
+  <data name="Names_Place" xml:space="preserve"><value>place</value></data>
+  <data name="Names_Count" xml:space="preserve"><value>{0} mentions</value></data>
+  <data name="Sync_Button" xml:space="preserve"><value>Sync through a folder…</value></data>
+  <data name="Sync_Tip" xml:space="preserve"><value>Keep reading positions, bookmarks, highlights and notes in step between PCs through a folder that OneDrive, Dropbox or similar copies between them.</value></data>
+  <data name="Sync_Now" xml:space="preserve"><value>Sync now</value></data>
+  <data name="Sync_ChooseFolder" xml:space="preserve"><value>Choose a folder…</value></data>
+  <data name="Sync_ChangeFolder" xml:space="preserve"><value>Use a different folder…</value></data>
+  <data name="Sync_Stop" xml:space="preserve"><value>Stop syncing</value></data>
+  <data name="Sync_ChooseTitle" xml:space="preserve"><value>Choose a folder shared between your PCs</value></data>
+  <data name="Sync_Done" xml:space="preserve"><value>Positions, bookmarks and highlights are in step with {0}.</value></data>
+  <data name="Sync_Failed" xml:space="preserve"><value>Could not sync: {0}</value></data>
+  <data name="Import_Button" xml:space="preserve"><value>Import…</value></data>
+  <data name="Import_Tip" xml:space="preserve"><value>Bring over highlights from a Kindle, or the books of a Calibre library.</value></data>
+  <data name="Import_Kindle" xml:space="preserve"><value>Kindle highlights (My Clippings.txt)…</value></data>
+  <data name="Import_Calibre" xml:space="preserve"><value>Calibre library…</value></data>
+  <data name="Import_KindleTitle" xml:space="preserve"><value>Choose the Kindle's "My Clippings.txt"</value></data>
+  <data name="Import_KindleFilter" xml:space="preserve"><value>Kindle clippings</value></data>
+  <data name="Import_KindleNone" xml:space="preserve"><value>No highlights were found in that file.</value></data>
+  <data name="Import_KindleDone" xml:space="preserve"><value>{0} highlights were added to {1} books. {2} belong to books that are not in your library, and {3} could not be found in the text of their book.</value></data>
+  <data name="Import_CalibreTitle" xml:space="preserve"><value>Choose the Calibre library folder (the one that holds metadata.db)</value></data>
+  <data name="Import_CalibreNotLibrary" xml:space="preserve"><value>That folder is not a Calibre library: it has no metadata.db.</value></data>
+  <data name="Import_CalibreNone" xml:space="preserve"><value>No books in a format OmniRead opens were found in that library.</value></data>
+  <data name="Import_CalibreDone" xml:space="preserve"><value>{0} books were added to the shelf "{1}".</value></data>
+  <data name="Import_Failed" xml:space="preserve"><value>Could not import: {0}</value></data>
+  <data name="Settings_Title" xml:space="preserve"><value>Reading settings</value></data>
 </root>

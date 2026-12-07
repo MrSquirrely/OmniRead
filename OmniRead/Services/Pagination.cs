@@ -62,7 +62,10 @@ public sealed class PaginationResult(List<PageAnchor> pages, Dictionary<int, Cha
 /// The page the paginator fills, in CSS pixels: the size of one column of text, how many columns a page shows,
 /// and the type size and line height the chapter is typeset with.
 /// </summary>
-public sealed record PageLayout(double ColumnWidth, double ColumnHeight, int Columns, double FontSize, double LineHeight, bool BookLayout);
+public sealed record PageLayout(double ColumnWidth, double ColumnHeight, int Columns, double FontSize, double LineHeight, bool BookLayout) {
+    /// <summary>With two pages side by side, a chapter that opens with its heading starts on the right-hand one.</summary>
+    public bool OpenersOnRight { get; init; }
+}
 
 /// <summary>Widths of characters as a share of the font size, so the paginator can be run without real fonts.</summary>
 public interface ITextMeasurer {
@@ -93,7 +96,7 @@ public static class BookPaginator {
                 continue;
             }
             int first = flow.Pages.Count + 1;
-            flow.StartChapter(chapter);
+            flow.StartChapter(chapter, layout.OpenersOnRight && OpensOnRight(chapters[chapter], layout.BookLayout));
             bool indentNext = false;
             for (int block = 0; block < blocks.Count; block++) {
                 cancellation.ThrowIfCancellationRequested();
@@ -102,6 +105,17 @@ public static class BookPaginator {
             ranges[chapter] = new ChapterPageRange(first, flow.Pages.Count);
         }
         return new PaginationResult(flow.Pages, ranges);
+    }
+
+    /// <summary>
+    /// Whether a chapter may start on a right-hand page: it is typeset as a book and opens with its heading, and
+    /// is not a title page, which is set in one column on its own.
+    /// </summary>
+    public static bool OpensOnRight(Chapter chapter, bool bookLayout) {
+        return bookLayout
+            && (chapter.Blocks.Count > 0)
+            && (chapter.Blocks[0] is HeadingBlock)
+            && !chapter.Blocks.TrueForAll(static block => block is HeadingBlock or ParagraphBlock { Kind: ParagraphKind.Centered });
     }
 
     /// <summary>
@@ -301,9 +315,10 @@ public static class BookPaginator {
         public List<PageAnchor> Pages { get; } = [];
 
         /// <summary>Every chapter starts on a page of its own, which begins at the chapter's first block.</summary>
-        public void StartChapter(int chapter) {
+        public void StartChapter(int chapter, bool onRight = false) {
             _chapter = chapter;
-            _column = 0;
+            // Starting on the right leaves the left-hand column of the first page empty.
+            _column = (onRight && (_columns == 2)) ? 1 : 0;
             _y = 0;
             _marginBelow = 0;
             _filled = false;

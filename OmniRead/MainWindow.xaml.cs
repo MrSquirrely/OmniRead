@@ -36,6 +36,8 @@ public partial class MainWindow : MuzzleWindow {
     private Book? _book;
 
     /// <summary>The open book's title and author as the reader sees them, with corrections from the library applied.</summary>
+    /// <summary>The open book's entry in the reading history; time read is added to it.</summary>
+    private RecentBook? _recent;
     private string _shownTitle = "";
     private string? _shownAuthor;
     private int _chapterIndex;
@@ -51,7 +53,9 @@ public partial class MainWindow : MuzzleWindow {
         DataContext = _settings;
         ((ShelfFoldConverter)FindResource("ShelfFolded")).Folded = _settings.CollapsedShelves;
         InitializePages();
-        Width = Math.Max(MinWidth, _settings.WindowWidth);
+        InitializeHighlightColors();
+        InitializeTaskbar();
+        Width =Math.Max(MinWidth, _settings.WindowWidth);
         Height = Math.Max(MinHeight, _settings.WindowHeight);
         if (_settings.WindowMaximized) {
             WindowState = WindowState.Maximized;
@@ -61,6 +65,8 @@ public partial class MainWindow : MuzzleWindow {
         SettingsGrid.ValueFormatter = SettingsEditors.FormatValue;
         LoadFonts();
         // Deferred until the window is loaded: before that there is no dispatcher context for an await to return to.
+        // What another PC left in the shared folder is taken up before the shelves are shown.
+        Loaded += (_, _) => SyncNow(false);
         Loaded += (_, _) => RefreshRecent();
         Loaded += async (_, _) => await InitializeReaderAsync();
 
@@ -87,6 +93,9 @@ public partial class MainWindow : MuzzleWindow {
 
     private bool Paged => _activeMode == ViewMode.Paged;
 
+    /// <summary>True while a comic is read as manga: the next page lies to the left.</summary>
+    private bool RightToLeft => (_book is { Comic: true }) && _settings.MangaOrder;
+
     // ---------------------------------------------------------------- opening books
 
     private async Task OpenAsync(string path, bool keepProgress = false) {
@@ -101,6 +110,8 @@ public partial class MainWindow : MuzzleWindow {
             : -1;
         StopReading();
         SaveProgress();
+        // The book being left is handed to the shared folder, and the one being opened gets its latest place from it.
+        SyncNow(false);
 
         // The web view is a window of its own and would cover the message, so it steps aside while a book loads.
         Web.Visibility = Visibility.Collapsed;
@@ -141,6 +152,7 @@ public partial class MainWindow : MuzzleWindow {
         int chapter = 0;
         double fraction = 0;
         RecentBook? recent = _settings.Recent.FirstOrDefault(entry => SamePath(entry.Path, book.FilePath));
+        DateTime lastOpened = ((overall < 0) && (recent is not null)) ? recent.LastOpened : default;
         if (overall >= 0) {
             double scaled = Math.Clamp(overall, 0, 0.9999) * book.Chapters.Count;
             chapter = (int)scaled;
@@ -151,15 +163,19 @@ public partial class MainWindow : MuzzleWindow {
             fraction = recent.Fraction;
         }
         if (recent is null) {
-            recent = new RecentBook { Path = book.FilePath };
+            recent = new RecentBook { Path = book.FilePath, Started = DateTime.Now };
             _settings.Recent.Add(recent);
         }
+        _recent = recent;
         recent.Title = shownTitle;
         recent.LastOpened = DateTime.Now;
         // The whole history is kept, so no book loses its place; only the "recently read" shelf is cut short.
         _settings.Recent = [.. _settings.Recent.OrderByDescending(static entry => entry.LastOpened)];
 
         ShowChapter(chapter, fraction, null, true);
+        StartPageText(book);
+        OfferRecap(book, lastOpened, chapter, fraction);
+        UpdateJumpList();
         ScheduleSave();
     }
 
@@ -216,6 +232,7 @@ public partial class MainWindow : MuzzleWindow {
     }
 
     private void UpdateStatus() {
+        UpdateThumbButtons();
         if ((_book is null) || !_shown) {
             ChapterText.Text = "";
             PageText.Text = "";
@@ -249,6 +266,10 @@ public partial class MainWindow : MuzzleWindow {
         if (_located && (_chapterIndex == (_book.Chapters.Count - 1)) && (Paged ? (_page >= (_pages - 1)) : (_fraction >= 0.98))) {
             // The last page has been reached; the library's "finished" filter goes by this.
             recent.Finished = true;
+            recent.FinishedOn ??= DateTime.Now;
+        }
+        if ((recent.ChapterIndex != _chapterIndex) || (Math.Abs(recent.Fraction - _fraction) > 1e-9)) {
+            recent.Changed = DateTime.Now;
         }
         recent.ChapterIndex = _chapterIndex;
         recent.Fraction = _fraction;
@@ -311,10 +332,10 @@ public partial class MainWindow : MuzzleWindow {
                 OpenWithDialog();
                 break;
             case Key.T when control:
-                ShowSidePanel(TocPanel, TocPanel.Visibility != Visibility.Visible);
+                ShowSidePanel(TocPanel, !TocPanel.IsOpen);
                 break;
             case Key.OemComma when control:
-                TogglePanel(SettingsPanel, SettingsToggle);
+                ShowSettingsPanel(!SettingsPanel.IsOpen);
                 break;
             case Key.E when control:
                 _settings.EyeComfort = !_settings.EyeComfort;
@@ -332,7 +353,7 @@ public partial class MainWindow : MuzzleWindow {
                 HighlightSelection();
                 break;
             case Key.B when control:
-                ShowSidePanel(NotesPanel, NotesPanel.Visibility != Visibility.Visible);
+                ShowSidePanel(NotesPanel, !NotesPanel.IsOpen);
                 break;
             case Key.R when control:
                 ToggleReadAloud();
@@ -391,10 +412,13 @@ public partial class MainWindow : MuzzleWindow {
             case Key.Left when control:
                 PreviousChapter(false);
                 break;
-            case Key.Right or Key.PageDown or Key.Space:
+            // Reading right to left, the arrow that points the way the pages run still turns to the next one.
+            case Key.Left when RightToLeft:
+            case Key.Right when !RightToLeft:
+            case Key.PageDown or Key.Space:
                 NextPage();
                 break;
-            case Key.Left or Key.PageUp or Key.Back:
+            case Key.Left or Key.Right or Key.PageUp or Key.Back:
                 PreviousPage();
                 break;
             case Key.Home when control:
@@ -466,7 +490,7 @@ public partial class MainWindow : MuzzleWindow {
                 SetFont(FontLibrary.Find(_fonts, _settings.FontName, _settings.FontOrigin));
                 ScheduleRebuild();
                 break;
-            case nameof(ReaderSettings.Language) or nameof(ReaderSettings.SpeechVoice) or nameof(ReaderSettings.SpeechRate):
+            case nameof(ReaderSettings.Language) or nameof(ReaderSettings.SpeechVoice) or nameof(ReaderSettings.SpeechRate) or nameof(ReaderSettings.ShowRecap):
                 break;
             case nameof(ReaderSettings.DailyGoalMinutes):
                 UpdateStatus();
@@ -578,19 +602,30 @@ public partial class MainWindow : MuzzleWindow {
 
     // ---------------------------------------------------------------- window chrome
 
-    private void TogglePanel(FrameworkElement panel, ToggleButton toggle) {
-        bool show = panel.Visibility != Visibility.Visible;
-        panel.Visibility = show ? Visibility.Visible : Visibility.Collapsed;
-        toggle.IsChecked = show;
+    private void ShowSettingsPanel(bool show) {
+        SettingsPanel.IsOpen = show;
+        SettingsToggle.IsChecked = show;
+    }
+
+    /// <summary>A drawer closed by its own button or by Escape lets go of its toolbar button too.</summary>
+    private void OnDrawerClosed(object? sender, EventArgs e) {
+        if (sender is not Drawer { IsOpen: false } drawer) {
+            return;
+        }
+        ToggleButton toggle = ReferenceEquals(drawer, SettingsPanel) ? SettingsToggle
+            : ReferenceEquals(drawer, TocPanel) ? TocToggle
+            : ReferenceEquals(drawer, NotesPanel) ? NotesToggle
+            : SearchToggle;
+        toggle.IsChecked = false;
     }
 
     private void OnPanelToggle(object sender, RoutedEventArgs e) {
         ToggleButton toggle = (ToggleButton)sender;
         if (ReferenceEquals(toggle, SettingsToggle)) {
-            SettingsPanel.Visibility = (toggle.IsChecked == true) ? Visibility.Visible : Visibility.Collapsed;
+            ShowSettingsPanel(toggle.IsChecked == true);
             return;
         }
-        FrameworkElement panel = ReferenceEquals(toggle, TocToggle) ? TocPanel : ReferenceEquals(toggle, NotesToggle) ? NotesPanel : SearchPanel;
+        Drawer panel = ReferenceEquals(toggle, TocToggle) ? TocPanel : ReferenceEquals(toggle, NotesToggle) ? NotesPanel : SearchPanel;
         ShowSidePanel(panel, toggle.IsChecked == true);
         if (ReferenceEquals(panel, SearchPanel) && (toggle.IsChecked == true)) {
             SearchBox.Focus();
@@ -663,5 +698,6 @@ public partial class MainWindow : MuzzleWindow {
         }
         ThemeManager.SystemThemeChanged -= OnSystemThemeChanged;
         SettingsStore.Save(_settings);
+        SyncNow(false);
     }
 }

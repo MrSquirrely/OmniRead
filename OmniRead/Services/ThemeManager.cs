@@ -35,8 +35,8 @@ public static class ThemeManager {
         resources["PageBrush"] = Brush(palette.Page);
         resources["ChromeBrush"] = Brush(Mix(palette.Page, palette.Text, palette.IsDark ? 0.07 : 0.05));
         resources["PanelBrush"] = Brush(Mix(palette.Page, palette.Text, palette.IsDark ? 0.03 : 0.02));
-        // Title bars are the colour of the window under them. (The main window has no colour of its own: it shows
-        // the Mica backdrop.)
+        // The floating title bars are the colour of the panels. (In the main window that sets the bar off from the
+        // Mica backdrop it floats over.)
         resources["TitleBarBrush"] = resources["PanelBrush"];
         resources["TextBrush"] = Brush(palette.Text);
         resources["MutedBrush"] = Brush(Mix(palette.Text, palette.Page, 0.42));

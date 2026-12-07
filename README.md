@@ -6,7 +6,7 @@ A native WPF book reader for Windows 11 built on .NET 10 (Windows SDK 10.0.22621
 
 OmniRead pairs a WPF shell—styled with light and dark themes from [Muzzle](https://github.com/MrSquirrely/MuzzleUI)—with Microsoft Edge WebView2 to render the page itself, relying on the WebView2 runtime already built into Windows 11.
 
-The window sits on a Windows 11 Mica backdrop that switches between light and dark to match your reading theme, showing through the title bar, status bar, and margins around the page. Controls live right in the title bar. Clicking the gear icon opens **Reading settings**, a categorized property grid of every option alongside buttons at the bottom for one-off actions like opening your fonts folder, viewing reading history, managing Piper voices, exporting audiobooks, and backing up or restoring your data. Selecting a setting displays a short description underneath when one is available, and the reset arrow on the right of each row (dimmed while at its default) reverts that option with a single click.
+The window sits on a Windows 11 Mica backdrop that switches between light and dark to match your reading theme, showing through the status bar and the margins around the page. The title bar is a rounded pill that floats over the backdrop, and the controls live right in it. Clicking the gear icon opens **Reading settings**, a categorized property grid of every option alongside buttons at the bottom for one-off actions like opening your fonts folder, viewing reading history, managing Piper voices, exporting audiobooks, and backing up or restoring your data. Selecting a setting displays a short description underneath when one is available, and the reset arrow on the right of each row (dimmed while at its default) reverts that option with a single click.
 
 ## How a page is drawn
 
@@ -14,11 +14,13 @@ Every supported format is parsed into the same unified list of blocks (headings,
 
 WebView2 stores its browser profile in `%LocalAppData%\OmniRead\WebView2`.
 
-Because WebView2 doesn't ship with built-in hyphenation dictionaries, OmniRead hyphenates text itself using the TeX hyphenation patterns in `OmniRead/Data/Hyphenation` (currently English and Spanish). The language is detected from the book's metadata (EPUB and FictionBook) or falls back to the interface language; books in other languages are justified without hyphenation.
+Because WebView2 doesn't ship with built-in hyphenation dictionaries, OmniRead hyphenates text itself using the TeX hyphenation patterns in `OmniRead/Data/Hyphenation` (English, Spanish, French, German, Italian, Portuguese and Dutch). The language is detected from the book's metadata (EPUB and FictionBook) or falls back to the interface language; books in other languages are justified without hyphenation.
 
 ## Supported formats
 
-OmniRead opens EPUB, FictionBook (`.fb2`, `.fbz`), PDF, Markdown, plain text, HTML, Word (`.docx`), and RTF files. PDFs are rendered via `Windows.Data.Pdf` as fixed pages, while every other format reflows to fit your window and typography settings.
+OmniRead opens EPUB, FictionBook (`.fb2`, `.fbz`), PDF, comic archives (`.cbz`, `.cbr`, `.cb7`, `.cbt`), Markdown, plain text, HTML, Word (`.docx`), and RTF files. PDFs are rendered via `Windows.Data.Pdf` as fixed pages and comics show one picture per page, while every other format reflows to fit your window and typography settings.
+
+The words of a PDF are read in the background once it is open (with `PdfPig`; a scanned page without text is read by the text recognition built into Windows, on your PC), so PDFs can be searched, selected from, highlighted, looked up and read aloud like any other book. Comic archives are opened with `SharpCompress`; turn on **Read comics right to left** (**Reading settings → Layout**) for manga.
 
 EPUB packages (metadata, spine order, table of contents, and cover art) are loaded using `VersOne.Epub`, automatically normalizing backslash archive paths written by certain Windows tools.
 
@@ -56,7 +58,11 @@ When no book is open, OmniRead displays your library as shelves of book covers:
 
 Press `Ctrl+D` to bookmark the top of the current page, or select text and press `Ctrl+H` to highlight it. Both live in the bookmarks panel (`Ctrl+B`), where you can attach notes to any entry. Annotations are saved per book in `annotations.json` using paragraph and character offsets, so they stay aligned across window resizes and font changes (though toggling **Format documents like a book** changes paragraph structure and invalidates existing offsets).
 
+Highlights come in five colours: pick one from the swatches in the bookmarks panel or from **Highlight in** on the page's right-click menu, and filter the list by bookmark or colour.
+
 Click **Export…** in the bookmarks panel to save a book's bookmarks, full highlight passages, and notes as Markdown or plain text, organized by chapter in reading order.
+
+When you open a book you have not touched for a week or more, a **Previously…** card first shows the last paragraphs you read and your latest highlight or bookmark (turn it off with **Recap after a break**).
 
 ## Read aloud
 
@@ -76,6 +82,10 @@ Focus mode (`Ctrl+M`, or the switch under **Layout**) dims the rest of the page 
 
 Press `Ctrl+F` to search across the entire book and browse matches grouped by chapter; selecting a result jumps straight to that page and highlights the match. To look up a word, select it and press `Ctrl+K` (or right-click it). The offline dictionary (`OmniRead/Data/dictionary.txt.gz`) packs roughly 147,000 English entries from WordNet 3.1 (Princeton University; license in `Data/WORDNET-LICENSE.txt`) and automatically resolves plurals and inflected forms back to their base headwords. You can rebuild the dictionary file from WordNet using `tools/BuildDictionary.cs`.
 
+Every word you look up is kept, with the sentence it stood in, under **Vocabulary…** (**Reading settings**), where the list can be searched, pruned and exported as an Anki text file or CSV.
+
+**People and places** (at the foot of the contents panel) lists the names that recur in the book, where each first appeared and its latest mentions. It works from the text alone, offline, and reads only up to the page you are on, so it cannot spoil what is ahead. Whether a name is marked as a place is a guess from the words round it.
+
 Clicking a footnote reference in an EPUB, HTML, or Markdown book opens the note in a compact popup card so you don't lose your place, while standard internal links jump directly to their destination across EPUB, FictionBook, HTML, and Markdown files.
 
 ## Page numbers and reading time
@@ -88,13 +98,19 @@ The status bar also estimates the time remaining in the current chapter, startin
 
 ## Reading goal and history
 
-Set a daily reading target in minutes under **Reading settings → Reading goal** (`0` turns goals off). When a goal is active, the status bar tooltip tracks today's progress and your daily streak—carrying yesterday's streak forward until you hit today's target. Click **Reading history…** to view a 30-day bar chart with your goal line overlaid, alongside today's reading time, your current streak, and your 30-day and all-time totals. OmniRead retains up to 400 days of daily reading logs.
+Set a daily reading target in minutes under **Reading settings → Reading goal** (`0` turns goals off). When a goal is active, the status bar tooltip tracks today's progress and your daily streak—carrying yesterday's streak forward until you hit today's target. Click **Reading history…** to view a 30-day bar chart with your goal line overlaid, alongside today's reading time, your current streak, and your 30-day and all-time totals. The **Year** tab of the same window is a year in review: books finished, time read, your longest streak, and the time spent on each book. OmniRead retains up to 400 days of daily reading logs.
 
 ## Backup and restore
 
 **Back up…** (a button at the bottom of **Reading settings**) bundles everything OmniRead tracks into a single `.omnibackup` zip archive: settings, library folders, collections, reading positions, statistics, bookmarks, highlights, notes, edited book details and custom covers, and any fonts in your personal fonts folder. It excludes the book files themselves, the generated cover cache (which rebuilds automatically on the next scan), and Piper voices.
 
 **Restore…** loads a backup and restarts OmniRead, preserving the files it replaces as `settings.json.bak` and `annotations.json.bak`. Because books are matched by full file path, positions and annotations reconnect automatically if your books remain in the same locations. Paths inside your Windows user folder are automatically remapped to the current user's profile when restoring onto a different account or PC, while books stored elsewhere need to stay on the same drive and folder path.
+
+## Sync and import
+
+**Sync through a folder…** (**Reading settings**) keeps reading positions, bookmarks, highlights and notes in step between PCs without a server: choose a folder that OneDrive, Dropbox or similar copies between them, and each PC merges what it has with `OmniRead.sync.json` there when it starts, when a book is closed and when it exits. The later reading position wins, annotations from both sides are kept, and one removed on either PC stays removed. Books are matched by path, with your user folder written as `~`, so different user names do not matter.
+
+**Import…** brings over a Kindle's highlights and notes from `My Clippings.txt`, placing each on the matching book in your library by finding the highlighted passage in its text, and adds the books of a Calibre library (the folder holding `metadata.db`) as a shelf, with Calibre's titles, authors, series numbers and covers.
 
 ## Piper voices
 
@@ -135,6 +151,8 @@ UI strings live in `OmniRead/Resources/Strings.resx` (English) alongside transla
 
     dotnet publish OmniRead -p:PublishProfile=SingleFile
 
+The control library is built from source when [MuzzleUI](https://github.com/MrSquirrely/MuzzleUI) is cloned beside this repository (so that `..\MuzzleUI\src\Muzzle.Theme` exists) on its `dev` branch. Without it the build uses a packed copy of that branch from `vendor\`, a stopgap until Muzzle publishes the floating title bar.
+
 This produces a self-contained single-file executable at `release\OmniRead.exe` for 64-bit Windows 11. Bundled fonts, the dictionary, and hyphenation patterns are embedded inside and unpack to `%TEMP%\.net` on first launch. The WebView2 runtime is not bundled, as Windows 11 includes it out of the box.
 
 GitHub does the same on its own (`.github/workflows/release.yml`). Every pull request and every push to `main` is built and tested, and the executable is kept with the run. When a push to `main` carries a `<Version>` in `OmniRead/OmniRead.csproj` that has no release yet, the commit is tagged `v<version>` and a release is published with `OmniRead.exe` attached, so a release is made by merging a version change.
@@ -153,6 +171,7 @@ Third-party components retain their respective licenses:
 
 - **Bundled fonts** (`OmniRead/Fonts`): SIL Open Font License (license files included alongside each font)
 - **Dictionary data**: WordNet 3.1 (`OmniRead/Data/WORDNET-LICENSE.txt`)
-- **Hyphenation patterns** (`OmniRead/Data/Hyphenation`): Unmodified files from the TeX `hyph-utf8` project with original headers intact (American English under Gerard Kuiken's permissive notice, incorporating Knuth's `hyphen.tex` tables; Spanish under the MIT License)
-- **NuGet packages**: AngleSharp and AngleSharp.Css (MIT), Markdig (BSD 2-Clause), VersOne.Epub (Unlicense), Muzzle.Theme (MIT), and the Microsoft WebView2 SDK (BSD-style)
+- **Hyphenation patterns** (`OmniRead/Data/Hyphenation`): Unmodified files from the TeX `hyph-utf8` project with original headers intact (American English under Gerard Kuiken's permissive notice, incorporating Knuth's `hyphen.tex` tables; Spanish, French, German, Dutch and Italian under the MIT License, the Italian file alternatively under the LPPL; Portuguese under the BSD 3-Clause License). A book is hyphenated by the language it declares; any other `hyph-<language>.tex` file from that project dropped into the folder is picked up by its name
+- **NuGet packages**: AngleSharp and AngleSharp.Css (MIT), Markdig (BSD 2-Clause), VersOne.Epub (Unlicense), SharpCompress (MIT), PdfPig (Apache 2.0), and the Microsoft WebView2 SDK (BSD-style)
+- **Muzzle.Theme** (MIT): the control library, built from its source beside this repository
 - **Piper & voice models**: Not bundled with OmniRead; downloaded separately under their own respective licenses

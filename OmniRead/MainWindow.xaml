@@ -5,7 +5,7 @@
         xmlns:l="clr-namespace:OmniRead.Localization"
         xmlns:local="clr-namespace:OmniRead"
         xmlns:mz="http://schemas.muzzle.dev/wpf"
-        NonClientAreaBackground="Transparent" NonClientAreaForeground="{DynamicResource TextBrush}"
+        TitleBarMode="Connected" NonClientAreaBackground="{DynamicResource TitleBarBrush}" NonClientAreaForeground="{DynamicResource TextBrush}"
         NonClientAreaHeight="46" ShowTitle="False" mz:BackdropHelper.BackdropType="Mica" mz:BackdropHelper.TintBackground="False"
         xmlns:wv2="clr-namespace:Microsoft.Web.WebView2.Wpf;assembly=Microsoft.Web.WebView2.Wpf"
         Title="OmniRead" Icon="Assets/OmniRead.ico"
@@ -20,6 +20,8 @@
         <ContextMenu x:Key="ReaderMenu" Opened="OnReaderMenuOpened">
             <MenuItem Header="{l:Loc Menu_LookUp}" mz:MenuItemAssist.Icon="Search" InputGestureText="Ctrl+K" Tag="selection" Click="OnMenuLookUpClick" />
             <MenuItem Header="{l:Loc Notes_Highlight}" mz:MenuItemAssist.Icon="Highlighter" InputGestureText="Ctrl+H" Tag="selection" Click="OnHighlightClick" />
+            <!-- One entry per colour, added when the window is made. -->
+            <MenuItem Uid="HighlightMenu" Header="{l:Loc Menu_HighlightIn}" Tag="selection" />
             <MenuItem Header="{l:Loc Menu_Copy}" mz:MenuItemAssist.Icon="Copy" InputGestureText="Ctrl+C" Tag="selection" Click="OnMenuCopyClick" />
             <Separator />
             <MenuItem Header="{l:Loc Notes_AddBookmark}" mz:MenuItemAssist.Icon="Bookmark" InputGestureText="Ctrl+D" Click="OnAddBookmarkClick" />
@@ -37,6 +39,34 @@
             <Setter Property="Width" Value="40" />
             <Setter Property="Margin" Value="2,0" />
             <Setter Property="Focusable" Value="False" />
+        </Style>
+
+        <!-- A round dab of a highlight colour; the chosen one has a ring round it. -->
+        <Style x:Key="Swatch" TargetType="RadioButton">
+            <Setter Property="GroupName" Value="HighlightColor" />
+            <Setter Property="Width" Value="26" />
+            <Setter Property="Height" Value="26" />
+            <Setter Property="Margin" Value="0,0,6,0" />
+            <Setter Property="Cursor" Value="Hand" />
+            <Setter Property="Focusable" Value="False" />
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="RadioButton">
+                        <Grid Background="Transparent">
+                            <Ellipse x:Name="Ring" Stroke="{DynamicResource TextBrush}" StrokeThickness="1.5" Opacity="0" />
+                            <Ellipse Margin="4" Fill="{TemplateBinding Background}" Stroke="{DynamicResource DividerBrush}" StrokeThickness="1" />
+                        </Grid>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Setter TargetName="Ring" Property="Opacity" Value="0.4" />
+                            </Trigger>
+                            <Trigger Property="IsChecked" Value="True">
+                                <Setter TargetName="Ring" Property="Opacity" Value="1" />
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
         </Style>
 
         <!-- A shelf of the library. Its Tag says whether the reader has folded it away. -->
@@ -94,6 +124,9 @@
     </Grid>
     </mz:MuzzleWindow.NonClientAreaContent>
 
+    <!-- The title bar floats over the window. The web view is a window of its own and would cover it, so everything
+         sits in the safe area below it. -->
+    <mz:SafeArea>
     <Grid>
         <Grid.RowDefinitions>
             <RowDefinition Height="Auto" />
@@ -101,18 +134,14 @@
             <RowDefinition Height="Auto" />
         </Grid.RowDefinitions>
 
-        <Grid Grid.Row="1">
-            <Grid.ColumnDefinitions>
-                <ColumnDefinition Width="Auto" />
-                <ColumnDefinition Width="*" />
-                <ColumnDefinition Width="Auto" />
-            </Grid.ColumnDefinitions>
-
+        <mz:DrawerContainer Grid.Row="1">
             <!-- Contents -->
-            <Border x:Name="TocPanel" Width="290" Visibility="Collapsed" Margin="8,0,0,0" CornerRadius="8"
-                    Background="{DynamicResource PanelBrush}" BorderBrush="{DynamicResource DividerBrush}" BorderThickness="1">
+            <mz:Drawer x:Name="TocPanel" Dock="Left" DisplayMode="Inline" DrawerSize="290" Padding="0" Header="{l:Loc Contents_Title}"
+                       Background="{DynamicResource PanelBrush}" BorderBrush="{DynamicResource DividerBrush}" Foreground="{DynamicResource TextBrush}"
+                       Closed="OnDrawerClosed">
                 <DockPanel>
-                    <TextBlock DockPanel.Dock="Top" Text="{l:Loc Contents_Title}" Style="{StaticResource SectionTitle}" Margin="16,14,16,8" />
+                    <Button DockPanel.Dock="Bottom" Content="{l:Loc Names_Button}" ToolTip="{l:Loc Names_Hint}" Margin="12,0,12,12"
+                            Click="OnNamesClick" />
                     <ListBox x:Name="TocList" Background="Transparent" BorderThickness="0" Margin="4,0,4,8"
                              ScrollViewer.HorizontalScrollBarVisibility="Disabled"
                              SelectionChanged="OnTocSelectionChanged">
@@ -124,19 +153,29 @@
                         </ListBox.ItemTemplate>
                     </ListBox>
                 </DockPanel>
-            </Border>
+            </mz:Drawer>
 
             <!-- Bookmarks and highlights -->
-            <Border x:Name="NotesPanel" Width="320" Visibility="Collapsed" Margin="8,0,0,0" CornerRadius="8"
-                    Background="{DynamicResource PanelBrush}" BorderBrush="{DynamicResource DividerBrush}" BorderThickness="1">
+            <mz:Drawer x:Name="NotesPanel" Dock="Left" DisplayMode="Inline" DrawerSize="320" Padding="0" Header="{l:Loc Notes_Title}"
+                       Background="{DynamicResource PanelBrush}" BorderBrush="{DynamicResource DividerBrush}" Foreground="{DynamicResource TextBrush}"
+                       Closed="OnDrawerClosed">
                 <DockPanel>
-                    <TextBlock DockPanel.Dock="Top" Text="{l:Loc Notes_Title}" Style="{StaticResource SectionTitle}" Margin="16,14,16,8" />
                     <StackPanel DockPanel.Dock="Top" Orientation="Horizontal" Margin="14,0,14,8">
                         <Button Content="{l:Loc Notes_AddBookmark}" ToolTip="Ctrl+D" Click="OnAddBookmarkClick" />
                         <Button Content="{l:Loc Notes_Highlight}" ToolTip="Ctrl+H" Margin="8,0,0,0" Click="OnHighlightClick" />
                     </StackPanel>
-                    <Button x:Name="NotesExportButton" DockPanel.Dock="Top" HorizontalAlignment="Left" Margin="14,0,14,8"
-                            Content="{l:Loc Notes_Export}" ToolTip="{l:Loc Notes_ExportTip}" Click="OnExportNotesClick" />
+                    <!-- The colour new highlights are made in. Picking one also highlights the selected text. -->
+                    <StackPanel x:Name="HighlightSwatches" DockPanel.Dock="Top" Orientation="Horizontal" Margin="14,0,14,8"
+                                ToolTip="{l:Loc Notes_ColorTip}" />
+                    <Grid DockPanel.Dock="Top" Margin="14,0,14,8">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*" />
+                            <ColumnDefinition Width="Auto" />
+                        </Grid.ColumnDefinitions>
+                        <ComboBox x:Name="NotesFilter" ToolTip="{l:Loc Notes_FilterTip}" SelectionChanged="OnNotesFilterChanged" />
+                        <Button x:Name="NotesExportButton" Grid.Column="1" Margin="8,0,0,0"
+                                Content="{l:Loc Notes_Export}" ToolTip="{l:Loc Notes_ExportTip}" Click="OnExportNotesClick" />
+                    </Grid>
                     <TextBlock x:Name="NotesEmpty" DockPanel.Dock="Top" Style="{StaticResource Hint}" Margin="16,0,16,8"
                                Text="{l:Loc Notes_Empty}" />
                     <ListBox x:Name="NotesList" Background="Transparent" BorderThickness="0" Margin="4,0,4,8"
@@ -156,13 +195,25 @@
                                         <ColumnDefinition Width="*" />
                                         <ColumnDefinition Width="Auto" />
                                     </Grid.ColumnDefinitions>
-                                    <mz:MuzzleIcon Kind="{Binding Icon}" IconSize="16" Margin="0,2,10,0" VerticalAlignment="Top"
-                                                   Foreground="{DynamicResource AccentBrush}" />
+                                    <!-- A bookmark in the accent colour; a highlight on a dab of its own colour. -->
+                                    <Ellipse Width="24" Height="24" Margin="-4,-2,6,0" VerticalAlignment="Top" Fill="{Binding Tint}" />
+                                    <mz:MuzzleIcon Kind="{Binding Icon}" IconSize="16" Margin="0,2,10,0" VerticalAlignment="Top">
+                                        <mz:MuzzleIcon.Style>
+                                            <Style TargetType="mz:MuzzleIcon">
+                                                <Setter Property="Foreground" Value="{DynamicResource AccentBrush}" />
+                                                <Style.Triggers>
+                                                    <DataTrigger Binding="{Binding Kind}" Value="Highlight">
+                                                        <Setter Property="Foreground" Value="#1C1C1C" />
+                                                    </DataTrigger>
+                                                </Style.Triggers>
+                                            </Style>
+                                        </mz:MuzzleIcon.Style>
+                                    </mz:MuzzleIcon>
                                     <StackPanel Grid.Column="1">
                                         <TextBlock Text="{Binding Text}" TextWrapping="Wrap" MaxHeight="60" TextTrimming="CharacterEllipsis" />
                                         <TextBlock Text="{Binding Where}" FontSize="12" Opacity="0.65" TextTrimming="CharacterEllipsis" />
                                         <TextBox Text="{Binding Note, UpdateSourceTrigger=LostFocus}" Margin="0,6,0,0" TextWrapping="Wrap"
-                                                 AcceptsReturn="True" ToolTip="{l:Loc Notes_NoteTip}" LostFocus="OnNoteLostFocus" />
+                                                 AcceptsReturn="True" ToolTip="{l:Loc Notes_NoteTip}" GotFocus="OnNoteGotFocus" LostFocus="OnNoteLostFocus" />
                                     </StackPanel>
                                     <mz:IconButton Grid.Column="2" Style="{StaticResource ToolButton}" Width="28" Height="28" Margin="0" IconSize="14" Kind="Close" VerticalAlignment="Top" ToolTip="{l:Loc Notes_Delete}"
                                             Click="OnDeleteNoteClick" />
@@ -171,13 +222,13 @@
                         </ListBox.ItemTemplate>
                     </ListBox>
                 </DockPanel>
-            </Border>
+            </mz:Drawer>
 
             <!-- Search -->
-            <Border x:Name="SearchPanel" Width="320" Visibility="Collapsed" Margin="8,0,0,0" CornerRadius="8"
-                    Background="{DynamicResource PanelBrush}" BorderBrush="{DynamicResource DividerBrush}" BorderThickness="1">
+            <mz:Drawer x:Name="SearchPanel" Dock="Left" DisplayMode="Inline" DrawerSize="320" Padding="0" Header="{l:Loc Search_Title}"
+                       Background="{DynamicResource PanelBrush}" BorderBrush="{DynamicResource DividerBrush}" Foreground="{DynamicResource TextBrush}"
+                       Closed="OnDrawerClosed">
                 <DockPanel>
-                    <TextBlock DockPanel.Dock="Top" Text="{l:Loc Search_Title}" Style="{StaticResource SectionTitle}" Margin="16,14,16,8" />
                     <mz:SearchBar x:Name="SearchBox" DockPanel.Dock="Top" Margin="14,0,14,6"
                              mz:MuzzleAssist.Placeholder="{l:Loc Search_Title}"
                              TextChanged="OnSearchTextChanged"
@@ -204,19 +255,16 @@
                         </ListBox.ItemTemplate>
                     </ListBox>
                 </DockPanel>
-            </Border>
+            </mz:Drawer>
 
             <!-- Page -->
-            <Border Grid.Column="1" Margin="14,4,14,4" CornerRadius="8" Background="{DynamicResource PageBrush}"
+            <Border Margin="8,0,8,4" CornerRadius="8" Background="{DynamicResource PageBrush}"
                     BorderThickness="0" ClipToBounds="True">
                 <Grid x:Name="ReaderHost">
                     <Grid.RowDefinitions>
                         <RowDefinition Height="Auto" />
                         <RowDefinition Height="*" />
                     </Grid.RowDefinitions>
-                    <!-- A dashed outline round the page. The web view sits just inside it. -->
-                    <Rectangle Grid.RowSpan="2" Stroke="{DynamicResource MutedBrush}" StrokeThickness="1.5" StrokeDashArray="5 4"
-                               RadiusX="8" RadiusY="8" IsHitTestVisible="False" SnapsToDevicePixels="True" />
                     <!-- Library: shown while no book is open -->
                     <Grid x:Name="WelcomePanel" Grid.Row="1" Margin="40,28,40,0">
                         <Grid.RowDefinitions>
@@ -397,8 +445,9 @@
             </Border>
 
             <!-- Reading settings -->
-            <Border x:Name="SettingsPanel" Grid.Column="2" Width="520" Visibility="Collapsed" Margin="0,0,8,0" CornerRadius="8"
-                    Background="{DynamicResource PanelBrush}" BorderBrush="{DynamicResource DividerBrush}" BorderThickness="1">
+            <mz:Drawer x:Name="SettingsPanel" Dock="Right" DisplayMode="Inline" DrawerSize="520" Padding="0" Header="{l:Loc Settings_Title}"
+                       Background="{DynamicResource PanelBrush}" BorderBrush="{DynamicResource DividerBrush}" Foreground="{DynamicResource TextBrush}"
+                       Closed="OnDrawerClosed">
                 <DockPanel>
                     <!-- Things that are done rather than set have no place in a property grid; they sit beneath it. -->
                     <WrapPanel DockPanel.Dock="Bottom" Margin="10,6,10,12">
@@ -411,18 +460,21 @@
                         <Button Content="{l:Loc Settings_ReloadFonts}" Click="OnReloadFontsClick" />
                         <Button Content="{l:Loc Settings_CustomProfile}" Click="OnCustomProfileClick" />
                         <Button Content="{l:Loc Settings_History}" Click="OnHistoryClick" />
+                        <Button Content="{l:Loc Settings_Vocabulary}" Click="OnVocabularyClick" />
                         <Button Content="{l:Loc Settings_PiperButton}" Click="OnPiperVoicesClick" />
                         <Button Content="{l:Loc Settings_Audiobook}" Click="OnAudiobookClick" />
                         <Button Content="{l:Loc Backup_Create}" Click="OnBackupClick" />
                         <Button Content="{l:Loc Backup_Restore}" Click="OnRestoreClick" />
+                        <Button Content="{l:Loc Sync_Button}" ToolTip="{l:Loc Sync_Tip}" Click="OnSyncClick" />
+                        <Button Content="{l:Loc Import_Button}" ToolTip="{l:Loc Import_Tip}" Click="OnImportClick" />
                     </WrapPanel>
                     <mz:PropertyGrid x:Name="SettingsGrid" Margin="6,6,6,0" SortMode="Declared" ShowHeader="False" ShowTypeNames="False" ShowSearchBox="False" ShowResetButtons="True"
                                     ShowCategoryCounts="False" RangeValueDisplay="Label"
                                     LabelWidth="205" MinLabelWidth="205" MaxLabelWidth="240" Padding="4" mz:MuzzleAssist.ShadowDepth="None"
                                         Background="Transparent" BorderThickness="0" />
                 </DockPanel>
-            </Border>
-        </Grid>
+            </mz:Drawer>
+        </mz:DrawerContainer>
 
         <!-- Status -->
         <Grid x:Name="StatusBar" Grid.Row="2" Margin="8,4,8,6">
@@ -457,4 +509,5 @@
             <mz:IconButton x:Name="NextChapterButton" Grid.Column="4" Style="{StaticResource ToolButton}" Height="28" IconSize="14" Kind="SkipNext" ToolTip="{l:Loc Tip_NextChapter}" Click="OnNextChapterClick" IsEnabled="False" />
         </Grid>
     </Grid>
+    </mz:SafeArea>
 </mz:MuzzleWindow>
