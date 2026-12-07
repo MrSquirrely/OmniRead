@@ -339,6 +339,10 @@ public static class Library {
                 case ".pdf":
                     cover = await RenderPdfCoverAsync(path);
                     break;
+                case string extension when ComicLoader.Extensions.Contains(extension):
+                    // A comic's first page is its cover.
+                    cover = await Task.Run(() => ComicLoader.ReadCover(path));
+                    break;
             }
         }
         catch (Exception ex) when (ex is not OutOfMemoryException) {

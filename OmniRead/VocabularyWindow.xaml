@@ -1,0 +1,55 @@
+<mz:MuzzleWindow x:Class="OmniRead.VocabularyWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:l="clr-namespace:OmniRead.Localization"
+        xmlns:mz="http://schemas.muzzle.dev/wpf"
+        TitleBarMode="Connected" NonClientAreaBackground="{DynamicResource TitleBarBrush}" NonClientAreaForeground="{DynamicResource TextBrush}"
+        Title="{l:Loc Vocabulary_Title}" Icon="Assets/OmniRead.ico"
+        Width="720" Height="760" MinWidth="480" MinHeight="420"
+        WindowStartupLocation="CenterOwner" ShowInTaskbar="False"
+        Background="{DynamicResource PanelBrush}" Foreground="{DynamicResource TextBrush}"
+        FontFamily="Segoe UI Variable Text, Segoe UI" FontSize="14">
+    <!-- Below the floating title bar. -->
+    <mz:SafeArea>
+    <Grid Margin="20,12,20,20">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="*" />
+            <RowDefinition Height="Auto" />
+        </Grid.RowDefinitions>
+
+        <mz:SearchBar x:Name="SearchBox" mz:MuzzleAssist.Placeholder="{l:Loc Vocabulary_Search}" TextChanged="OnSearchChanged" />
+
+        <TextBlock x:Name="EmptyText" Grid.Row="1" Margin="4,16,4,0" TextWrapping="Wrap" Text="{l:Loc Vocabulary_Empty}"
+                   Foreground="{DynamicResource MutedBrush}" />
+        <ListBox x:Name="WordList" Grid.Row="1" Margin="0,12,0,0" Background="Transparent" BorderThickness="0"
+                 Foreground="{DynamicResource TextBrush}"
+                 ScrollViewer.HorizontalScrollBarVisibility="Disabled" ScrollViewer.CanContentScroll="False"
+                 HorizontalContentAlignment="Stretch">
+            <ListBox.ItemTemplate>
+                <DataTemplate>
+                    <DockPanel Margin="0,6">
+                        <mz:IconButton DockPanel.Dock="Right" Style="{StaticResource Muzzle.IconButton}" Width="28" Height="28" IconSize="14"
+                                       Kind="Close" VerticalAlignment="Top" Margin="12,0,0,0" ToolTip="{l:Loc Vocabulary_Remove}"
+                                       Click="OnRemoveClick" />
+                        <StackPanel>
+                            <TextBlock Text="{Binding Word}" FontSize="16" FontWeight="SemiBold" />
+                            <TextBlock Text="{Binding Sentence}" Margin="0,4,0,0" FontStyle="Italic" TextWrapping="Wrap" />
+                            <TextBlock Text="{Binding Definition}" Margin="0,6,0,0" TextWrapping="Wrap" MaxHeight="110"
+                                       TextTrimming="CharacterEllipsis" ToolTip="{Binding Definition}" />
+                            <TextBlock Text="{Binding Book}" Margin="0,6,0,0" FontSize="12" Opacity="0.65" TextTrimming="CharacterEllipsis" />
+                        </StackPanel>
+                    </DockPanel>
+                </DataTemplate>
+            </ListBox.ItemTemplate>
+        </ListBox>
+
+        <DockPanel Grid.Row="2" Margin="0,14,0,0">
+            <Button DockPanel.Dock="Right" Content="{l:Loc Piper_Close}" MinWidth="96" Margin="12,0,0,0" IsCancel="True" IsDefault="True" />
+            <Button x:Name="ExportButton" DockPanel.Dock="Right" Content="{l:Loc Vocabulary_Export}" ToolTip="{l:Loc Vocabulary_ExportTip}"
+                    Margin="12,0,0,0" Click="OnExportClick" />
+            <TextBlock x:Name="CountText" VerticalAlignment="Center" Foreground="{DynamicResource MutedBrush}" />
+        </DockPanel>
+    </Grid>
+    </mz:SafeArea>
+</mz:MuzzleWindow>

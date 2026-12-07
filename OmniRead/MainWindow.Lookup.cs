@@ -84,11 +84,34 @@ public partial class MainWindow {
         }
         string source = Localizer.Format("Lookup_Source", WordLookup.SourceName);
         ShowInfo(word, Localizer.Get("Lookup_Working"), source);
-        string body = await WordLookup.DefineAsync(word) ?? Localizer.Get("Lookup_NotFound");
+        // Where the word was met, taken now: the reader may have moved on by the time the answer arrives.
+        VocabularyEntry? entry = null;
+        if ((_book is not null) && (_selection is ReaderSelection selection)) {
+            List<ContentBlock> blocks = _book.Chapters[_chapterIndex].Blocks;
+            string paragraph = ((selection.Block >= 0) && (selection.Block < blocks.Count)) ? (TextOf(blocks[selection.Block]) ?? "") : "";
+            entry = new VocabularyEntry {
+                Word = word,
+                Sentence = VocabularyStore.SentenceAround(paragraph, selection.Start),
+                Book = _shownTitle,
+                BookPath = _book.FilePath,
+                Added = DateTime.Now
+            };
+        }
+        string? definition = await WordLookup.DefineAsync(word);
+        if ((definition is not null) && (entry is not null)) {
+            // Every word the dictionary knows goes into the vocabulary list.
+            entry.Definition = definition;
+            VocabularyStore.Add(entry);
+        }
+        string body = definition ?? Localizer.Get("Lookup_NotFound");
         // The card may have been closed, or reused for something else, while the answer was on its way.
         if (InfoPopup.IsOpen && (InfoTitle.Text == word)) {
             InfoBody.Text = body;
         }
+    }
+
+    private void OnVocabularyClick(object sender, RoutedEventArgs e) {
+        new VocabularyWindow { Owner = this }.ShowDialog();
     }
 
     private void OnReaderMenuOpened(object sender, RoutedEventArgs e) {

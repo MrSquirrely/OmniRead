@@ -87,13 +87,16 @@ public partial class MainWindow {
         double seconds = Math.Min((now - _lastMove).TotalSeconds, LongestCountedPause);
         if ((_lastCharacterPosition >= 0) && (seconds >= 1)) {
             double step = position - _lastCharacterPosition;
+            // The same time goes to the day and to the book.
             if (_book.FixedLayout) {
                 if (_chapterIndex == (_lastChapter + 1)) {
                     _settings.Stats.AddTime(seconds);
+                    _recent?.SecondsRead += seconds;
                 }
             }
             else if ((step > 0) && (step <= LargestCountedStep)) {
                 _settings.Stats.Add(step, seconds);
+                _recent?.SecondsRead += seconds;
             }
         }
         _lastCharacterPosition = position;

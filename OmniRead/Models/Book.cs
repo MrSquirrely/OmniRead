@@ -30,6 +30,15 @@ public sealed class LoadedContent {
 
     /// <summary>True when pages are pre-rendered images that cannot be reflowed (PDF).</summary>
     public bool FixedLayout { get; init; }
+
+    /// <summary>True for comic archives, whose pages may be read from right to left.</summary>
+    public bool Comic { get; init; }
+
+    /// <summary>
+    /// For books whose pages are pictures that have text behind them (PDF): reads the text of the page with
+    /// the given chapter index. The reader calls it in the background after the book has opened.
+    /// </summary>
+    public Func<int, Task<PageText?>>? PageTextSource { get; init; }
 }
 
 /// <summary>Where a link inside the book leads.</summary>
@@ -56,6 +65,12 @@ public sealed class Book {
     public bool BookLayout { get; init; }
 
     public bool FixedLayout { get; init; }
+
+    /// <summary>True for comic archives, whose pages may be read from right to left.</summary>
+    public bool Comic { get; init; }
+
+    /// <summary>Reads the text behind a page picture, by chapter index; null for books that have none to read.</summary>
+    public Func<int, Task<PageText?>>? PageTextSource { get; init; }
 
     /// <summary>True when the "format like a book" option applies to this file type.</summary>
     public bool CanBookFormat { get; init; }

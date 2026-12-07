@@ -9,7 +9,10 @@ using OmniRead.Services;
 namespace OmniRead.Rendering;
 
 /// <summary>A chapter typeset as HTML: the markup, its stylesheet and the numbers the page script lays it out with.</summary>
-public sealed record ChapterPage(string Html, string Css, bool TitlePage, double Size, double Line, double Measure, double Gap);
+public sealed record ChapterPage(string Html, string Css, bool TitlePage, double Size, double Line, double Measure, double Gap) {
+    /// <summary>With two pages side by side, this chapter starts on the right-hand one.</summary>
+    public bool OpenRight { get; init; }
+}
 
 /// <summary>
 /// Typesets one chapter as HTML for the web view. Every source block becomes one element carrying its index in
@@ -86,7 +89,9 @@ public sealed class ChapterHtml(ReaderSettings settings, string fontName, IReadO
                     break;
                 case ImageBlock image:
                     html.Append(Invariant($"<div class=\"im{(image.FullPage ? " full" : "")}\" {Mark(i)}>"))
-                        .Append(Invariant($"<img src=\"{ImageUrl(imageToken, chapterIndex, i)}\" alt=\"\" draggable=\"false\"></div>"));
+                        .Append(Invariant($"<img src=\"{ImageUrl(imageToken, chapterIndex, i)}\" alt=\"\" draggable=\"false\">"))
+                        .Append((image is { FullPage: true, Text: PageText words }) ? TextLayer(words) : "")
+                        .Append("</div>");
                     indentNext = false;
                     break;
                 case TableBlock table:
@@ -98,7 +103,25 @@ public sealed class ChapterHtml(ReaderSettings settings, string fontName, IReadO
                     break;
             }
         }
-        return new ChapterPage(html.ToString(), Css(bookLayout, titlePage), titlePage, BaseSize, LineHeight, settings.PageWidth * BaseSize, BaseSize * 3.2);
+        return new ChapterPage(html.ToString(), Css(bookLayout, titlePage), titlePage, BaseSize, LineHeight, settings.PageWidth * BaseSize, BaseSize * 3.2) {
+            OpenRight = settings.OpenersOnRight && BookPaginator.OpensOnRight(chapter, bookLayout)
+        };
+    }
+
+    /// <summary>
+    /// The words of a page picture, laid over it where they are printed but not drawn, so they can be selected,
+    /// highlighted and pointed at. The text of the layer is the page's text, character for character.
+    /// </summary>
+    public static string TextLayer(PageText page) {
+        StringBuilder html = new();
+        html.Append(Invariant($"<div class=\"tl\" style=\"--ar:{page.Aspect:0.####}\">"));
+        for (int i = 0; i < page.Words.Count; i++) {
+            PageWord word = page.Words[i];
+            html.Append(Invariant($"<span style=\"left:{word.X * 100:0.###}%;top:{word.Y * 100:0.###}%;--h:{word.Height:0.#####}\" data-w=\"{word.Width:0.#####}\">"))
+                .Append(System.Net.WebUtility.HtmlEncode(page.Text.Substring(word.Start, word.Length)))
+                .Append((i < (page.Words.Count - 1)) ? " </span>" : "</span>");
+        }
+        return html.Append("</div>").ToString();
     }
 
     /// <summary>The @font-face rules and family name for the chosen font; fonts that are not installed are served from their files.</summary>
@@ -159,7 +182,14 @@ public sealed class ChapterHtml(ReaderSettings settings, string fontName, IReadO
         // Pictures and tables
         css.Append(Invariant($".im{{text-align:center;text-indent:0;break-inside:avoid;margin:{Px(line * 0.5)} 0}}"));
         css.Append(".im img{max-width:100%;max-height:var(--img-max);opacity:var(--img-opacity);vertical-align:top}");
-        css.Append(".im.full{margin:0;height:var(--full-height)}.im.full img{width:100%;height:100%;max-height:none;object-fit:contain}");
+        css.Append(".im.full{margin:0;height:var(--full-height);position:relative}.im.full img{width:100%;height:100%;max-height:none;object-fit:contain}");
+        // The unseen words over a page picture: the layer takes the place the picture is drawn in. It is centred
+        // by its margins, not by an offset: a box that reaches below its page is carried into the next column,
+        // and the page picture is then not drawn at all.
+        css.Append(".tl{position:absolute;inset:0;margin:auto;width:min(100%,calc(var(--full-height)*var(--ar)));aspect-ratio:var(--ar);")
+            .Append("container-type:size;overflow:hidden;text-align:left;text-indent:0;line-height:1;")
+            .Append("font-family:sans-serif;color:transparent;cursor:text}")
+            .Append(".tl span{position:absolute;white-space:pre;transform-origin:0 0;font-size:calc(var(--h)*115cqh)}");
         double tableSize = Math.Round(size * 0.9);
         css.Append(Invariant($"table{{border-collapse:collapse;width:100%;font-size:{Px(tableSize)};line-height:{Px(Math.Round(tableSize * 1.4))};"))
             .Append("text-align:left;hyphens:manual;border-top:1px solid var(--divider);")
@@ -389,16 +419,20 @@ public sealed class ChapterHtml(ReaderSettings settings, string fontName, IReadO
             (byte)(from.R + ((to.R - from.R) * amount)),
             (byte)(from.G + ((to.G - from.G) * amount)),
             (byte)(from.B + ((to.B - from.B) * amount)));
-        return new Dictionary<string, string> {
+        Dictionary<string, string> variables = new() {
             ["page"] = Hex(palette.Page),
             ["text"] = Hex(palette.Text),
             ["accent"] = Hex(palette.Accent),
             ["muted"] = Hex(Mix(palette.Text, palette.Page, 0.42)),
             ["divider"] = Hex(Mix(palette.Page, palette.Text, 0.16)),
             ["code"] = Hex(Mix(palette.Page, palette.Text, 0.07)),
-            ["highlight"] = palette.IsDark ? "rgba(200,150,0,.47)" : "rgba(255,214,64,.51)",
             ["img-opacity"] = palette.ImageOpacity.ToString("0.###", CultureInfo.InvariantCulture),
             ["scheme"] = palette.IsDark ? "dark" : "light"
         };
+        // One tint per highlight colour: --mark-0, --mark-1 and so on, in the order of the colours.
+        foreach (HighlightColor color in HighlightColors.All) {
+            variables[$"mark-{(int)color}"] = HighlightColors.Css(color, palette.IsDark);
+        }
+        return variables;
     }
 }

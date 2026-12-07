@@ -50,7 +50,7 @@ public partial class MainWindow {
         }
         Palette palette = ThemeManager.Current;
         string key = FormattableString.Invariant(
-            $"{_imageToken}|{_columnWidth:0}x{_columnHeight:0}x{_columnCount}|{_settings.FontName}|{_settings.FontOrigin}|{_settings.FontSize}|{_settings.LineSpacing}|{palette.FontScale}|{palette.LineBoost}|{_book.BookLayout}");
+            $"{_imageToken}|{_columnWidth:0}x{_columnHeight:0}x{_columnCount}|{_settings.FontName}|{_settings.FontOrigin}|{_settings.FontSize}|{_settings.LineSpacing}|{palette.FontScale}|{palette.LineBoost}|{_book.BookLayout}|{_settings.OpenersOnRight}");
         if (key == _paginationKey) {
             return;
         }
@@ -74,7 +74,7 @@ public partial class MainWindow {
         Palette palette = ThemeManager.Current;
         double size = _settings.FontSize * palette.FontScale;
         PageLayout layout = new(
-            _columnWidth, _columnHeight, _columnCount, size, Math.Round(size * _settings.LineSpacing * palette.LineBoost), book.BookLayout);
+            _columnWidth, _columnHeight, _columnCount, size, Math.Round(size * _settings.LineSpacing * palette.LineBoost), book.BookLayout) { OpenersOnRight = _settings.OpenersOnRight };
         IReadOnlyList<Chapter> chapters = book.Chapters;
         string fontName = _font?.Name ?? _settings.FontName;
         IReadOnlyList<FontFace> faces = _faces;

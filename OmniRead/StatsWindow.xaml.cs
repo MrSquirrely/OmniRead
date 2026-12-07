@@ -21,12 +21,60 @@ public partial class StatsWindow : MuzzleWindow {
         InitializeComponent();
         DataContext = settings;
         Refresh();
+        foreach (int year in settings.Stats.Years()) {
+            YearBox.Items.Add(year);
+        }
+        YearBox.SelectedIndex = 0;
+    }
+
+    /// <summary>A book in the year's list: its title, when it was started and finished, and the time spent on it.</summary>
+    private sealed record BookRow(string Title, string Detail, string Time);
+
+    private void OnYearChanged(object sender, SelectionChangedEventArgs e) {
+        RefreshYear();
+    }
+
+    /// <summary>Fills the year's tiles and its list of books.</summary>
+    private void RefreshYear() {
+        if (YearBox.SelectedItem is not int year) {
+            return;
+        }
+        ReadingStats stats = _settings.Stats;
+        double goal = _settings.DailyGoalMinutes * 60;
+        YearHeading.Text = Localizer.Format("History_YearHeading", year);
+        YearBooksTile.Value = _settings.Recent.Count(recent => recent.FinishedOn?.Year == year).ToString();
+        YearTimeTile.Value = Duration(stats.SecondsIn(year));
+        YearStreakTile.Value = Localizer.Format("History_Days", stats.LongestStreak(year, goal));
+        YearStreakTile.Caption = (goal > 0) ? Localizer.Format("History_OfGoal", Duration(goal)) : "";
+
+        // A book belongs to the year it was started, read or finished in. Time is counted per book, not per
+        // year, so a book read across New Year shows its whole time in both.
+        List<BookRow> rows = [.. _settings.Recent
+            .Where(recent => ((recent.SecondsRead >= 60) || (recent.FinishedOn is not null))
+                && ((recent.Started?.Year == year) || (recent.FinishedOn?.Year == year) || (recent.LastOpened.Year == year)))
+            .OrderByDescending(static recent => recent.SecondsRead)
+            .Select(static recent => new BookRow(
+                string.IsNullOrWhiteSpace(recent.Title) ? System.IO.Path.GetFileNameWithoutExtension(recent.Path) : recent.Title,
+                Describe(recent),
+                Duration(recent.SecondsRead)))];
+        BookList.ItemsSource = rows;
+        BooksEmpty.Visibility = (rows.Count == 0) ? Visibility.Visible : Visibility.Collapsed;
+    }
+
+    private static string Describe(RecentBook recent) {
+        List<string> parts = [];
+        if (recent.Started is DateTime started) {
+            parts.Add(Localizer.Format("History_Started", started));
+        }
+        parts.Add((recent.FinishedOn is DateTime finished) ? Localizer.Format("History_Finished", finished) : recent.ProgressText);
+        return string.Join("  ·  ", parts);
     }
 
     private void OnGoalChanged(object sender, RoutedPropertyChangedEventArgs<double> e) {
         // Raised once while the window is being built, before the chart exists.
         if (IsInitialized && (Bars is not null)) {
             Refresh();
+            RefreshYear();
         }
     }
 

@@ -162,6 +162,8 @@ public partial class MainWindow {
             ["paged"] = Paged,
             ["fixed"] = _book.FixedLayout,
             ["title"] = typeset.TitlePage,
+            ["openRight"] = typeset.OpenRight,
+            ["rtl"] = RightToLeft,
             ["columns"] = (int)_settings.Columns,
             ["line"] = typeset.Line,
             ["measure"] = typeset.Measure,
@@ -194,11 +196,11 @@ public partial class MainWindow {
         UpdateStatus();
     }
 
-    /// <summary>This chapter's highlights, each as start block, start offset, end block, end offset.</summary>
+    /// <summary>This chapter's highlights, each as start block, start offset, end block, end offset and colour.</summary>
     private List<int[]> MarkedPassages() {
         return [.. _annotations
             .Where(annotation => (annotation.Kind == AnnotationKind.Highlight) && (annotation.ChapterIndex == _chapterIndex))
-            .Select(static annotation => new[] { annotation.BlockIndex, annotation.Offset, annotation.EndBlockIndex, annotation.EndOffset })];
+            .Select(static annotation => new[] { annotation.BlockIndex, annotation.Offset, annotation.EndBlockIndex, annotation.EndOffset, (int)annotation.Color })];
     }
 
     private void PostToReader(Dictionary<string, object?> message) {
@@ -218,6 +220,8 @@ public partial class MainWindow {
         return block switch {
             ParagraphBlock paragraph => paragraph.Text,
             HeadingBlock heading => heading.Text,
+            // A page picture whose words have been read.
+            ImageBlock { Text: PageText page } => page.Text,
             _ => null
         };
     }

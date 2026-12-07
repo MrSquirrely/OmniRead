@@ -20,6 +20,7 @@ public static class Backup {
     private const string Manifest = "manifest.json";
     private const string Settings = "settings.json";
     private const string Annotations = "annotations.json";
+    private const string Vocabulary = "vocabulary.json";
     private const string Fonts = "Fonts/";
     private const string Covers = "CustomCovers/";
 
@@ -38,7 +39,7 @@ public static class Backup {
             ["profile"] = Profile
         };
         WriteText(zip, Manifest, manifest.ToJsonString(new JsonSerializerOptions { WriteIndented = true }));
-        foreach (string name in (string[])[Settings, Annotations]) {
+        foreach (string name in (string[])[Settings, Annotations, Vocabulary]) {
             string source = Path.Combine(folder, name);
             if (File.Exists(source)) {
                 zip.CreateEntryFromFile(source, name);
@@ -124,6 +125,15 @@ public static class Backup {
         Replace(Path.Combine(folder, Settings), settings.ToJsonString(indented));
         if (rebased is not null) {
             Replace(Path.Combine(folder, Annotations), rebased.ToJsonString(indented));
+        }
+        // Backups made before there was a vocabulary list have none.
+        if (ReadJson(zip, Vocabulary) is JsonArray words) {
+            foreach (JsonNode? word in words) {
+                if (word is JsonObject entry) {
+                    entry["BookPath"] = Rebase(entry["BookPath"]?.GetValue<string>(), oldProfile);
+                }
+            }
+            Replace(Path.Combine(folder, Vocabulary), words.ToJsonString(indented));
         }
         foreach ((string prefix, string source) in Folders()) {
             string root = Path.GetFullPath(source) + Path.DirectorySeparatorChar;

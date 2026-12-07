@@ -1,0 +1,69 @@
+<mz:MuzzleWindow x:Class="OmniRead.NamesWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:l="clr-namespace:OmniRead.Localization"
+        xmlns:mz="http://schemas.muzzle.dev/wpf"
+        TitleBarMode="Connected" NonClientAreaBackground="{DynamicResource TitleBarBrush}" NonClientAreaForeground="{DynamicResource TextBrush}"
+        Title="{l:Loc Names_Title}" Icon="Assets/OmniRead.ico"
+        Width="860" Height="680" MinWidth="620" MinHeight="420"
+        WindowStartupLocation="CenterOwner" ShowInTaskbar="False"
+        Background="{DynamicResource PanelBrush}" Foreground="{DynamicResource TextBrush}"
+        FontFamily="Segoe UI Variable Text, Segoe UI" FontSize="14">
+    <!-- Below the floating title bar. -->
+    <mz:SafeArea>
+    <Grid Margin="20,12,20,20">
+        <Grid.ColumnDefinitions>
+            <ColumnDefinition Width="280" />
+            <ColumnDefinition Width="*" />
+        </Grid.ColumnDefinitions>
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="*" />
+            <RowDefinition Height="Auto" />
+        </Grid.RowDefinitions>
+
+        <mz:SearchBar x:Name="SearchBox" mz:MuzzleAssist.Placeholder="{l:Loc Names_Search}" TextChanged="OnSearchChanged" />
+
+        <TextBlock x:Name="EmptyText" Grid.Row="1" Grid.ColumnSpan="2" Margin="4,16,4,0" TextWrapping="Wrap" Text="{l:Loc Names_Empty}"
+                   Foreground="{DynamicResource MutedBrush}" Visibility="Collapsed" />
+        <ListBox x:Name="NameList" Grid.Row="1" Margin="0,12,0,0" Background="Transparent" BorderThickness="0"
+                 Foreground="{DynamicResource TextBrush}" ScrollViewer.HorizontalScrollBarVisibility="Disabled"
+                 HorizontalContentAlignment="Stretch" SelectionChanged="OnNameChanged">
+            <ListBox.ItemTemplate>
+                <DataTemplate>
+                    <DockPanel Margin="0,2">
+                        <TextBlock DockPanel.Dock="Right" Text="{Binding Mentions.Count}" Margin="8,0,0,0" Opacity="0.65" />
+                        <TextBlock DockPanel.Dock="Right" Text="{Binding Kind}" Margin="8,0,0,0" FontSize="12" FontStyle="Italic" Opacity="0.65"
+                                   VerticalAlignment="Center" />
+                        <TextBlock Text="{Binding Name}" TextTrimming="CharacterEllipsis" />
+                    </DockPanel>
+                </DataTemplate>
+            </ListBox.ItemTemplate>
+        </ListBox>
+
+        <DockPanel x:Name="Details" Grid.Row="0" Grid.RowSpan="2" Grid.Column="1" Margin="20,0,0,0">
+            <TextBlock x:Name="NameHeading" DockPanel.Dock="Top" FontSize="20" FontWeight="SemiBold" TextTrimming="CharacterEllipsis" />
+            <TextBlock x:Name="NameCount" DockPanel.Dock="Top" Margin="0,2,0,0" Foreground="{DynamicResource MutedBrush}" />
+            <ListBox x:Name="MentionList" Margin="0,12,0,0" Background="Transparent" BorderThickness="0"
+                     Foreground="{DynamicResource TextBrush}" ScrollViewer.HorizontalScrollBarVisibility="Disabled"
+                     ScrollViewer.CanContentScroll="False" HorizontalContentAlignment="Stretch" SelectionChanged="OnMentionChanged">
+                <ListBox.ItemTemplate>
+                    <DataTemplate>
+                        <StackPanel Margin="0,5">
+                            <TextBlock Text="{Binding Heading}" FontSize="12" FontWeight="SemiBold" Opacity="0.65" TextTrimming="CharacterEllipsis" />
+                            <TextBlock Margin="0,3,0,0" TextWrapping="Wrap">
+                                <Run Text="{Binding Hit.Before, Mode=OneWay}" /><Run Text="{Binding Hit.Match, Mode=OneWay}" FontWeight="Bold" /><Run Text="{Binding Hit.After, Mode=OneWay}" />
+                            </TextBlock>
+                        </StackPanel>
+                    </DataTemplate>
+                </ListBox.ItemTemplate>
+            </ListBox>
+        </DockPanel>
+
+        <DockPanel Grid.Row="2" Grid.ColumnSpan="2" Margin="0,14,0,0">
+            <Button DockPanel.Dock="Right" Content="{l:Loc Piper_Close}" MinWidth="96" Margin="12,0,0,0" IsCancel="True" />
+            <TextBlock Text="{l:Loc Names_Hint}" VerticalAlignment="Center" TextWrapping="Wrap" Foreground="{DynamicResource MutedBrush}" />
+        </DockPanel>
+    </Grid>
+    </mz:SafeArea>
+</mz:MuzzleWindow>

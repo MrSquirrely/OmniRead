@@ -3,13 +3,15 @@
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
         xmlns:l="clr-namespace:OmniRead.Localization"
         xmlns:mz="http://schemas.muzzle.dev/wpf"
-        NonClientAreaBackground="{DynamicResource TitleBarBrush}" NonClientAreaForeground="{DynamicResource TextBrush}"
+        TitleBarMode="Connected" NonClientAreaBackground="{DynamicResource TitleBarBrush}" NonClientAreaForeground="{DynamicResource TextBrush}"
         Title="{l:Loc Audiobook_Title}" Icon="Assets/OmniRead.ico"
         Width="560" SizeToContent="Height" ResizeMode="NoResize"
         WindowStartupLocation="CenterOwner" ShowInTaskbar="False"
         Background="{DynamicResource PanelBrush}" Foreground="{DynamicResource TextBrush}"
         FontFamily="Segoe UI Variable Text, Segoe UI" FontSize="14">
-    <StackPanel Margin="20">
+    <!-- Below the floating title bar. -->
+    <mz:SafeArea>
+    <StackPanel Margin="20,12,20,20">
         <TextBlock x:Name="BookText" FontSize="16" FontWeight="SemiBold" TextTrimming="CharacterEllipsis" />
         <TextBlock x:Name="VoiceText" Margin="0,4,0,0" TextWrapping="Wrap" Foreground="{DynamicResource MutedBrush}" />
 
@@ -36,4 +38,5 @@
             <Button x:Name="CloseButton" Content="{l:Loc Piper_Close}" MinWidth="88" Margin="8,0,0,0" Click="OnCloseClick" />
         </StackPanel>
     </StackPanel>
+    </mz:SafeArea>
 </mz:MuzzleWindow>

@@ -64,6 +64,18 @@ public sealed class RecentBook {
     /// <summary>Set once the last page of the book has been reached.</summary>
     public bool Finished { get; set; }
 
+    /// <summary>Time spent reading this book, in seconds.</summary>
+    public double SecondsRead { get; set; }
+
+    /// <summary>The day the book was first opened; null for books opened before this was recorded.</summary>
+    public DateTime? Started { get; set; }
+
+    /// <summary>The day the last page was first reached.</summary>
+    public DateTime? FinishedOn { get; set; }
+
+    /// <summary>When the place in the book last moved; syncing between PCs keeps the later place.</summary>
+    public DateTime? Changed { get; set; }
+
     [JsonIgnore]
     public string ProgressText => Localizer.Format("Format_Percent", Progress);
 }
@@ -160,6 +172,18 @@ public sealed class ReaderSettings : INotifyPropertyChanged {
     [DefaultValue(ColumnMode.Auto)]
     public ColumnMode Columns { get; set => Set(ref field, value); } = ColumnMode.Auto;
 
+    /// <summary>With two pages side by side, start each chapter on the right-hand page, as printed books do.</summary>
+    [SettingCategory("Settings_Layout"), SettingName("Settings_OpenersOnRight"), Display(Order = 21)]
+    [SettingHelp("Settings_OpenersOnRightHint")]
+    [DefaultValue(false)]
+    public bool OpenersOnRight { get; set => Set(ref field, value); }
+
+    /// <summary>Comics are paged from right to left, as manga is printed.</summary>
+    [SettingCategory("Settings_Layout"), SettingName("Settings_MangaOrder"), Display(Order = 27)]
+    [SettingHelp("Settings_MangaOrderHint")]
+    [DefaultValue(false)]
+    public bool MangaOrder { get; set => Set(ref field, value); }
+
     [SettingCategory("Settings_Appearance"), SettingName("Settings_Theme"), Display(Order = 60)]
     [SettingHelp("Settings_ThemeHint")]
     [DefaultValue(AppTheme.System)]
@@ -237,6 +261,16 @@ public sealed class ReaderSettings : INotifyPropertyChanged {
     [Browsable(false)]
     public ReadingStats Stats { get; set; } = new();
 
+    /// <summary>A folder shared between PCs (OneDrive, Dropbox…) through which positions and annotations are kept in step; empty for none.</summary>
+    [Browsable(false)]
+    public string SyncFolder { get; set; } = "";
+
+    /// <summary>Opening a book left for a week or more first shows the last paragraphs read and the latest highlight.</summary>
+    [SettingCategory("Settings_Layout"), SettingName("Settings_Recap"), Display(Order = 28)]
+    [SettingHelp("Settings_RecapHint")]
+    [DefaultValue(true)]
+    public bool ShowRecap { get; set => Set(ref field, value); } = true;
+
     /// <summary>Dims everything except the paragraph being read.</summary>
     [SettingCategory("Settings_Layout"), SettingName("Settings_FocusMode"), Display(Order = 26)]
     [SettingHelp("Settings_FocusHint")]
@@ -272,6 +306,10 @@ public sealed class ReaderSettings : INotifyPropertyChanged {
         get;
         set => field = new Dictionary<string, BookOverride>(value, StringComparer.OrdinalIgnoreCase);
     } = new(StringComparer.OrdinalIgnoreCase);
+
+    /// <summary>The colour new highlights are made in: the one the reader chose last.</summary>
+    [Browsable(false)]
+    public HighlightColor HighlightColor { get; set; }
 
     [Browsable(false)]
     public double WindowWidth { get; set; } = 1280;

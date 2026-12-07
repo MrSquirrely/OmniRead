@@ -1,6 +1,7 @@
 using System.Collections.Concurrent;
 using System.IO;
 using System.Text;
+using System.Text.RegularExpressions;
 
 namespace OmniRead.Services;
 
@@ -9,7 +10,7 @@ namespace OmniRead.Services;
 /// patterns in Data\Hyphenation. The web view has no hyphenation dictionaries of its own, so break points are
 /// marked with soft hyphens before the text is shown.
 /// </summary>
-public sealed class Hyphenator {
+public sealed partial class Hyphenator {
     public const char SoftHyphen = '­';
 
     private static readonly ConcurrentDictionary<string, Hyphenator?> Loaded = new(StringComparer.OrdinalIgnoreCase);
@@ -21,10 +22,13 @@ public sealed class Hyphenator {
     private readonly int _right;
     private readonly int _longest;
 
-    private Hyphenator(string file, int left, int right) {
-        _left = left;
-        _right = right;
-        string source = StripComments(File.ReadAllText(file, Encoding.UTF8));
+    private Hyphenator(string file) {
+        string text = File.ReadAllText(file, Encoding.UTF8);
+        // The file's heading says how many letters must stay before and after a break.
+        Match limits = HyphenMins().Match(text);
+        _left = limits.Success ? int.Parse(limits.Groups[1].ValueSpan) : 2;
+        _right = limits.Success ? int.Parse(limits.Groups[2].ValueSpan) : 3;
+        string source = StripComments(text);
         foreach (string pattern in Group(source, @"\patterns")) {
             // "a1b2c" means: between a and b a break scores 1, between b and c it scores 2.
             StringBuilder letters = new();
@@ -59,20 +63,50 @@ public sealed class Hyphenator {
         _lookup = _patterns.GetAlternateLookup<ReadOnlySpan<char>>();
     }
 
-    /// <summary>The hyphenator for a language code such as "en" or "es-MX", or null when there are no patterns for it.</summary>
-    public static Hyphenator? For(string? language) {
-        string code = (language ?? "").Split('-', '_')[0].ToLowerInvariant();
-        return Loaded.GetOrAdd(code, static key => {
-            (string? file, int left, int right) = key switch {
-                "en" => ("hyph-en-us.tex", 2, 3),
-                "es" => ("hyph-es.tex", 2, 2),
-                _ => (null, 0, 0)
-            };
-            if (file is null) {
-                return null;
+    [GeneratedRegex(@"typesetting:\s*%\s*left:\s*(\d)\s*%\s*right:\s*(\d)")]
+    private static partial Regex HyphenMins();
+
+    /// <summary>
+    /// The pattern file names to try for a language tag, most exact first: "pt-BR" tries hyph-pt-br.tex and then
+    /// hyph-pt.tex. A few languages are filed under a fuller name than their code.
+    /// </summary>
+    public static IReadOnlyList<string> FilesFor(string? language) {
+        string tag = (language ?? "").Trim().Replace('_', '-').ToLowerInvariant();
+        if (tag.Length == 0) {
+            return [];
+        }
+        string code = tag.Split('-')[0];
+        string usual = code switch {
+            "en" => "en-us",
+            "de" => "de-1996",
+            "el" => "el-monoton",
+            "no" => "nb",
+            "sr" => "sh-latn",
+            "mn" => "mn-cyrl",
+            _ => code
+        };
+        List<string> files = [];
+        foreach (string name in (string[])[tag, usual, code]) {
+            string file = $"hyph-{name}.tex";
+            // A tag is part of a file name here, so it may hold nothing but letters, digits and hyphens.
+            if (name.All(static c => char.IsAsciiLetterOrDigit(c) || (c == '-')) && !files.Contains(file)) {
+                files.Add(file);
             }
+        }
+        return files;
+    }
+
+    /// <summary>
+    /// The hyphenator for a language code such as "en" or "es-MX", or null when there are no patterns for it.
+    /// Any unmodified TeX hyph-utf8 pattern file put in Data\Hyphenation is picked up by its name.
+    /// </summary>
+    public static Hyphenator? For(string? language) {
+        string tag = (language ?? "").Trim().Replace('_', '-').ToLowerInvariant();
+        return Loaded.GetOrAdd(tag, static key => {
+            string folder = Path.Combine(AppContext.BaseDirectory, "Data", "Hyphenation");
             try {
-                return new Hyphenator(Path.Combine(AppContext.BaseDirectory, "Data", "Hyphenation", file), left, right);
+                string? file = FilesFor(key).Select(name => Path.Combine(folder, name)).FirstOrDefault(File.Exists);
+                return (file is null) ? null : new Hyphenator(file);
             }
             catch (Exception ex) when (ex is IOException or UnauthorizedAccessException) {
                 // Without the pattern file the text is simply not hyphenated.
