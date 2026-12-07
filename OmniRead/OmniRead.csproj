@@ -10,7 +10,7 @@
     <ImplicitUsings>enable</ImplicitUsings>
     <LangVersion>latest</LangVersion>
     <Product>OmniRead</Product>
-    <Version>1.5.0</Version>
+    <Version>1.6.0</Version>
     <ApplicationIcon>Assets\OmniRead.ico</ApplicationIcon>
     <ApplicationManifest>app.manifest</ApplicationManifest>
     <StartupObject>OmniRead.Program</StartupObject>
@@ -41,8 +41,18 @@
 
   <!-- Muzzle from its dev branch: the MuzzleUI repository checked out beside this one. The floating title bar is
        not in a published package yet; go back to a PackageReference once it is. -->
-  <ItemGroup>
-    <ProjectReference Include="..\..\MuzzleUI\src\Muzzle.Theme\Muzzle.Theme.csproj" />
+  <PropertyGroup>
+    <MuzzleSource>..\..\MuzzleUI\src\Muzzle.Theme\Muzzle.Theme.csproj</MuzzleSource>
+  </PropertyGroup>
+  <ItemGroup Condition="Exists('$(MuzzleSource)')">
+    <ProjectReference Include="$(MuzzleSource)" />
+  </ItemGroup>
+  <!-- TEMPORARY: where MuzzleUI is not checked out (the release build, a fresh clone), use the copy of the dev branch
+       packed into vendor\ (see nuget.config). Repack it after changing MuzzleUI:
+         dotnet pack ..\MuzzleUI\src\Muzzle.Theme -c Release -o vendor -p:Version=1.2.1-dev.<commit> -p:EnablePackageValidation=false -p:IncludeSymbols=false
+       Delete this, vendor\ and nuget.config once Muzzle publishes the floating title bar. -->
+  <ItemGroup Condition="!Exists('$(MuzzleSource)')">
+    <PackageReference Include="Muzzle.Theme" Version="1.2.1-dev.12dc4b9" />
   </ItemGroup>
 
 </Project>

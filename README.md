@@ -151,7 +151,7 @@ UI strings live in `OmniRead/Resources/Strings.resx` (English) alongside transla
 
     dotnet publish OmniRead -p:PublishProfile=SingleFile
 
-The control library is built from source: clone [MuzzleUI](https://github.com/MrSquirrely/MuzzleUI) beside this repository (so that `..\MuzzleUI\src\Muzzle.Theme` exists) and check out its `dev` branch first.
+The control library is built from source when [MuzzleUI](https://github.com/MrSquirrely/MuzzleUI) is cloned beside this repository (so that `..\MuzzleUI\src\Muzzle.Theme` exists) on its `dev` branch. Without it the build uses a packed copy of that branch from `vendor\`, a stopgap until Muzzle publishes the floating title bar.
 
 This produces a self-contained single-file executable at `release\OmniRead.exe` for 64-bit Windows 11. Bundled fonts, the dictionary, and hyphenation patterns are embedded inside and unpack to `%TEMP%\.net` on first launch. The WebView2 runtime is not bundled, as Windows 11 includes it out of the box.
 
