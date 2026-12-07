@@ -458,4 +458,5 @@
   <data name="Import_CalibreNone" xml:space="preserve"><value>No se han encontrado en esa biblioteca libros en un formato que OmniRead pueda abrir.</value></data>
   <data name="Import_CalibreDone" xml:space="preserve"><value>Se han añadido {0} libros al estante «{1}».</value></data>
   <data name="Import_Failed" xml:space="preserve"><value>No se pudo importar: {0}</value></data>
+  <data name="Settings_Title" xml:space="preserve"><value>Ajustes de lectura</value></data>
 </root>

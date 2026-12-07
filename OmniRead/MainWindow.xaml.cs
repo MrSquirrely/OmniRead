@@ -332,10 +332,10 @@ public partial class MainWindow : MuzzleWindow {
                 OpenWithDialog();
                 break;
             case Key.T when control:
-                ShowSidePanel(TocPanel, TocPanel.Visibility != Visibility.Visible);
+                ShowSidePanel(TocPanel, !TocPanel.IsOpen);
                 break;
             case Key.OemComma when control:
-                TogglePanel(SettingsPanel, SettingsToggle);
+                ShowSettingsPanel(!SettingsPanel.IsOpen);
                 break;
             case Key.E when control:
                 _settings.EyeComfort = !_settings.EyeComfort;
@@ -353,7 +353,7 @@ public partial class MainWindow : MuzzleWindow {
                 HighlightSelection();
                 break;
             case Key.B when control:
-                ShowSidePanel(NotesPanel, NotesPanel.Visibility != Visibility.Visible);
+                ShowSidePanel(NotesPanel, !NotesPanel.IsOpen);
                 break;
             case Key.R when control:
                 ToggleReadAloud();
@@ -602,19 +602,30 @@ public partial class MainWindow : MuzzleWindow {
 
     // ---------------------------------------------------------------- window chrome
 
-    private void TogglePanel(FrameworkElement panel, ToggleButton toggle) {
-        bool show = panel.Visibility != Visibility.Visible;
-        panel.Visibility = show ? Visibility.Visible : Visibility.Collapsed;
-        toggle.IsChecked = show;
+    private void ShowSettingsPanel(bool show) {
+        SettingsPanel.IsOpen = show;
+        SettingsToggle.IsChecked = show;
+    }
+
+    /// <summary>A drawer closed by its own button or by Escape lets go of its toolbar button too.</summary>
+    private void OnDrawerClosed(object? sender, EventArgs e) {
+        if (sender is not Drawer { IsOpen: false } drawer) {
+            return;
+        }
+        ToggleButton toggle = ReferenceEquals(drawer, SettingsPanel) ? SettingsToggle
+            : ReferenceEquals(drawer, TocPanel) ? TocToggle
+            : ReferenceEquals(drawer, NotesPanel) ? NotesToggle
+            : SearchToggle;
+        toggle.IsChecked = false;
     }
 
     private void OnPanelToggle(object sender, RoutedEventArgs e) {
         ToggleButton toggle = (ToggleButton)sender;
         if (ReferenceEquals(toggle, SettingsToggle)) {
-            SettingsPanel.Visibility = (toggle.IsChecked == true) ? Visibility.Visible : Visibility.Collapsed;
+            ShowSettingsPanel(toggle.IsChecked == true);
             return;
         }
-        FrameworkElement panel = ReferenceEquals(toggle, TocToggle) ? TocPanel : ReferenceEquals(toggle, NotesToggle) ? NotesPanel : SearchPanel;
+        Drawer panel = ReferenceEquals(toggle, TocToggle) ? TocPanel : ReferenceEquals(toggle, NotesToggle) ? NotesPanel : SearchPanel;
         ShowSidePanel(panel, toggle.IsChecked == true);
         if (ReferenceEquals(panel, SearchPanel) && (toggle.IsChecked == true)) {
             SearchBox.Focus();

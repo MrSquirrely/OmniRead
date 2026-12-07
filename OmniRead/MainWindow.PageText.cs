@@ -85,7 +85,7 @@ public partial class MainWindow {
             // Tasks started elsewhere (the narrator waiting for a page) may still be running.
             await Task.WhenAll(tasks.OfType<Task>());
         }
-        if (ReferenceEquals(book, _book) && (SearchPanel.Visibility == Visibility.Visible) && (SearchBox.Text.Trim().Length >= 2)) {
+        if (ReferenceEquals(book, _book) && SearchPanel.IsOpen && (SearchBox.Text.Trim().Length >= 2)) {
             // A search made while the pages were being read missed the ones not read yet.
             RunSearch();
         }

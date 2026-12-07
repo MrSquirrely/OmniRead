@@ -6,6 +6,8 @@ using System.Windows.Controls.Primitives;
 
 using Microsoft.Win32;
 
+using Muzzle.Theme.Controls;
+
 using OmniRead.Localization;
 using OmniRead.Models;
 using OmniRead.Services;
@@ -257,7 +259,7 @@ public partial class MainWindow {
         _annotations.Add(annotation);
         AnnotationStore.Save();
         RefreshAnnotations();
-        if (NotesPanel.Visibility != Visibility.Visible) {
+        if (!NotesPanel.IsOpen) {
             ShowSidePanel(NotesPanel, true);
         }
     }
@@ -308,11 +310,11 @@ public partial class MainWindow {
     }
 
     /// <summary>Contents, bookmarks and search share the left side, so showing one hides the others.</summary>
-    private void ShowSidePanel(FrameworkElement panel, bool show) {
-        (FrameworkElement Panel, ToggleButton Toggle)[] all = [(TocPanel, TocToggle), (NotesPanel, NotesToggle), (SearchPanel, SearchToggle)];
-        foreach ((FrameworkElement other, ToggleButton toggle) in all) {
+    private void ShowSidePanel(Drawer panel, bool show) {
+        (Drawer Panel, ToggleButton Toggle)[] all = [(TocPanel, TocToggle), (NotesPanel, NotesToggle), (SearchPanel, SearchToggle)];
+        foreach ((Drawer other, ToggleButton toggle) in all) {
             bool visible = show && ReferenceEquals(other, panel);
-            other.Visibility = visible ? Visibility.Visible : Visibility.Collapsed;
+            other.IsOpen = visible;
             toggle.IsChecked = visible;
         }
     }

@@ -463,4 +463,5 @@ Continue?</value></data>
   <data name="Import_CalibreNone" xml:space="preserve"><value>No books in a format OmniRead opens were found in that library.</value></data>
   <data name="Import_CalibreDone" xml:space="preserve"><value>{0} books were added to the shelf "{1}".</value></data>
   <data name="Import_Failed" xml:space="preserve"><value>Could not import: {0}</value></data>
+  <data name="Settings_Title" xml:space="preserve"><value>Reading settings</value></data>
 </root>
